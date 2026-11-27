@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../lib/api';
 import { Link } from 'react-router-dom';
 import { useStore, uid, COW_COLOURS } from '../state/store';
 import { useT } from '../lib/i18n';
@@ -12,6 +13,10 @@ export default function Settings() {
   const [name, setName] = useState('');
   const [species, setSpecies] = useState<'cow' | 'buffalo'>('cow');
   const p = data.profile;
+  const [features, setFeatures] = useState<Record<string, { on: boolean; note: string }> | null>(null);
+  useEffect(() => {
+    api.config().then((c) => setFeatures(c.features)).catch(() => setFeatures(null));
+  }, []);
   const set = (patch: Partial<typeof p>) => update((d) => ({ ...d, profile: { ...d.profile, ...patch } }));
 
   return (
@@ -54,6 +59,13 @@ export default function Settings() {
           <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('नाम', 'Name')} />
           <button className="btn small primary" disabled={!name.trim()} onClick={() => { update((d) => ({ ...d, animals: [...d.animals, { id: uid(), name: name.trim(), species, colour: COW_COLOURS[d.animals.length % COW_COLOURS.length] }] })); setName(''); }}>➕</button>
         </div>
+      </div>
+
+      <div className="card col">
+        <b>{t('सुविधाएँ', 'Features')}</b>
+        {features ? Object.entries(features).map(([k, f]) => (
+          <div key={k} className="row small"><span className={`pill ${f.on ? 'green' : 'orange'}`}>{f.on ? 'on' : 'off'}</span><b>{k}</b><span className="faint">{f.note}</span></div>
+        )) : <span className="faint">{t('सर्वर से नहीं जुड़ा (ऑफ़लाइन)। पहली मदद फिर भी चलेगी।', 'Not connected to the server (offline). First aid still works.')}</span>}
       </div>
 
       <div className="card sky col">

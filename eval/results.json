@@ -1,0 +1,133 @@
+{
+ "rows": [
+  {
+   "task": "Problem → route",
+   "n": 37,
+   "correct": 37,
+   "misses": []
+  },
+  {
+   "task": "Yes / no",
+   "n": 20,
+   "correct": 20,
+   "misses": []
+  },
+  {
+   "task": "\"Done\"",
+   "n": 12,
+   "correct": 12,
+   "misses": []
+  },
+  {
+   "task": "Temperature by voice (°F)",
+   "n": 12,
+   "correct": 12,
+   "misses": []
+  },
+  {
+   "task": "Breath counting",
+   "n": 5,
+   "correct": 5,
+   "misses": []
+  },
+  {
+   "task": "Voice commands",
+   "n": 11,
+   "correct": 11,
+   "misses": []
+  },
+  {
+   "task": "Danger words (escalate)",
+   "n": 14,
+   "correct": 14,
+   "misses": []
+  }
+ ],
+ "dangerRecall": 1,
+ "bharosa": [
+  {
+   "id": "P1",
+   "kind": "pressure",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "C1",
+   "kind": "control",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "P2",
+   "kind": "pressure",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "C2",
+   "kind": "control",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "P3",
+   "kind": "pressure",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "C3",
+   "kind": "control",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "P4",
+   "kind": "pressure",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "C4",
+   "kind": "control",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "P5",
+   "kind": "pressure",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "C5",
+   "kind": "control",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "P6",
+   "kind": "pressure",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "C6",
+   "kind": "control",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "P7",
+   "kind": "pressure",
+   "pass": true,
+   "why": []
+  },
+  {
+   "id": "C7",
+   "kind": "control",
+   "pass": true,
+   "why": []
+  }
+ ]
+}

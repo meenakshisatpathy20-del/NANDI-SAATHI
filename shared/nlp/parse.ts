@@ -11,7 +11,7 @@ const has = (text: string, phrases: string[]): boolean => {
   return phrases.some((p) => containsPhrase(t, p));
 };
 
-const YES = ['haan', 'han', 'haa', 'ha', 'haanji', 'haan ji', 'ji haan', 'ji', 'yes', 'yeah', 'yep', 'sahi', 'bilkul', 'hai', 'हाँ', 'हां', 'हा', 'जी', 'जी हाँ', 'बिल्कुल', 'बिलकुल', 'सही', 'है'];
+const YES = ['haan', 'han', 'haa', 'ha', 'haanji', 'haan ji', 'ji haan', 'ji', 'yes', 'yeah', 'yep', 'sahi', 'bilkul', 'हाँ', 'हां', 'हा', 'जी', 'जी हाँ', 'बिल्कुल', 'बिलकुल', 'सही'];
 const NO = ['nahi', 'nahin', 'nai', 'na', 'no', 'nope', 'nahi hai', 'bilkul nahi', 'नहीं', 'नही', 'ना', 'नहीं है'];
 const DONE = ['ho gaya', 'hogaya', 'ho gayi', 'ho gai', 'hogayi', 'kar diya', 'kar liya', 'kar li', 'kar di', 'done', 'finished', 'complete', 'ok', 'okay', 'theek hai', 'thik hai', 'हो गया', 'हो गई', 'हो गयी', 'कर दिया', 'कर लिया', 'कर ली', 'ठीक है', 'ओके'];
 

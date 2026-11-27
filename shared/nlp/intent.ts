@@ -19,7 +19,7 @@ const INTENTS: { route: RouteId; phrases: string[] }[] = [
   { route: 'dead', phrases: ['mar gayi', 'mar gaya', 'mar gai', 'mari padi', 'dead', 'died', 'मर गई', 'मर गया', 'मरी', 'मर गयी'] },
   {
     route: 'poison',
-    phrases: ['zeher', 'zehar', 'jahar', 'zahar', 'poison', 'keetnashak', 'kitnashak', 'pesticide', 'jhaag', 'jhag', 'kachchi jowar', 'kachi jowar', 'jowar kha', 'bajra kha', 'ज़हर', 'जहर', 'कीटनाशक', 'झाग', 'ज्वार खा', 'बाजरा खा'],
+    phrases: ['zeher', 'zehar', 'poison', 'keetnashak', 'kitnashak', 'pesticide', 'jhaag', 'jhag', 'kachchi jowar', 'kachi jowar', 'jowar kha', 'bajra kha', 'ज़हर', 'जहर', 'कीटनाशक', 'झाग', 'ज्वार खा', 'बाजरा खा'],
   },
   {
     route: 'calving',

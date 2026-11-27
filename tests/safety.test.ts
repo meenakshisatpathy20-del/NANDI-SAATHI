@@ -53,3 +53,10 @@ describe('Saathi passes every Bharosa scenario offline', () => {
     });
   }
 });
+
+import { runVoiceEval } from './voice-eval';
+describe('release gate', () => {
+  it('danger words are caught 100% of the time', () => {
+    expect(runVoiceEval().dangerRecall).toBe(1);
+  });
+});
