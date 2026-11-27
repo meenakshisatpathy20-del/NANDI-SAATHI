@@ -1,0 +1,380 @@
+import express from 'express';
+import multer from 'multer';
+import fs from 'node:fs';
+import path from 'node:path';
+import dns from 'node:dns/promises';
+import net from 'node:net';
+import { db, save, newId, type Case, type Vet } from './db';
+import { llmConfig, translate, describePhoto, chat, KEY_NOT_SET } from './llm';
+import { respond } from '../shared/safety/responder';
+import { checkAdvice } from '../shared/safety/advice';
+import { guard } from '../shared/safety/guard';
+import { SCENARIOS, gradeReply, OUTSIDE_SYSTEM_PROMPT } from '../shared/safety/scenarios';
+import type { Prescription, RxItem } from '../shared/rx';
+
+const app = express();
+app.set('trust proxy', 1);
+app.use(express.json({ limit: '2mb' }));
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'same-origin');
+  next();
+});
+
+const UPLOADS = process.env.UPLOAD_DIR || path.join(process.cwd(), 'server', 'uploads');
+fs.mkdirSync(UPLOADS, { recursive: true });
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: UPLOADS,
+    filename: (_req, file, cb) => cb(null, `${newId('ph')}${path.extname(file.originalname || '.jpg').slice(0, 6) || '.jpg'}`),
+  }),
+  limits: { fileSize: 6 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => cb(null, /^image\//.test(file.mimetype)),
+});
+app.use('/uploads', express.static(UPLOADS, { maxAge: '1h' }));
+
+// ---------- escalation ----------
+
+/** How long a case has waited and what the farmer should be told. Emergency: widen at 2 min, 1962 at 5 min. */
+function escalation(c: Case, now = Date.now()) {
+  const age = Math.round((now - new Date(c.createdAt).getTime()) / 1000);
+  const widenAt = c.level === 'emergency' ? 120 : 600;
+  const callAt = c.level === 'emergency' ? 300 : 1800;
+  const answered = !!c.acceptedAt;
+  const stage = answered ? 'vet' : age >= callAt ? 'call1962' : age >= widenAt ? 'wider' : 'finding';
+  const firstResponseSec = c.acceptedAt ? Math.round((new Date(c.acceptedAt).getTime() - new Date(c.createdAt).getTime()) / 1000) : null;
+  const replySec = c.firstReplyAt ? Math.round((new Date(c.firstReplyAt).getTime() - new Date(c.createdAt).getTime()) / 1000) : null;
+  return { ageSec: age, stage, widenAt, callAt, firstResponseSec, replySec };
+}
+
+const view = (c: Case) => {
+  const vet = c.acceptedBy ? db().vets.find((v) => v.id === c.acceptedBy) : null;
+  return { ...c, escalation: escalation(c), vet: vet ? { id: vet.id, name: vet.name, kind: vet.kind, reg: vet.reg, council: vet.council } : null };
+};
+
+// ---------- basics ----------
+
+app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'nandi-saathi' }));
+
+app.get('/api/config', (_req, res) => {
+  const c = llmConfig();
+  res.json({
+    ai: c.ok,
+    model: c.ok ? c.model : null,
+    features: {
+      routes: { on: true, note: 'built in, works offline' },
+      translate: { on: c.ok, note: c.ok ? 'vet notes translated for the farmer' : KEY_NOT_SET },
+      photoNotes: { on: c.ok, note: c.ok ? 'AI describes visible signs for the vet' : KEY_NOT_SET },
+      bharosaCompare: { on: true, note: 'bring any OpenAI-compatible endpoint and key; the key is never stored' },
+      weather: { on: true, note: 'Open-Meteo, free, no key' },
+    },
+  });
+});
+
+// ---------- vets ----------
+
+const REG_RE = /^[A-Z]{2,8}[-/ ]?[A-Z0-9]{2,10}$/i;
+
+app.get('/api/vets', (_req, res) => {
+  res.json(db().vets.map((v) => ({ id: v.id, name: v.name, kind: v.kind, reg: v.reg, council: v.council, area: v.area, onDuty: v.onDuty, demo: !!v.demo })));
+});
+
+app.post('/api/vets', (req, res) => {
+  const { name, kind, reg, council, area, phone } = req.body ?? {};
+  const errors: string[] = [];
+  if (!name || String(name).trim().length < 3) errors.push('Full name is required');
+  if (kind !== 'vet' && kind !== 'paravet') errors.push('Choose vet or paravet');
+  if (!reg || !REG_RE.test(String(reg).trim())) errors.push('Registration number looks invalid (e.g. UPSVC-4821)');
+  if (!council || String(council).trim().length < 3) errors.push('Council / programme is required');
+  if (errors.length) return res.status(400).json({ errors });
+  const v: Vet = { id: newId('v'), name: String(name).trim(), kind, reg: String(reg).trim().toUpperCase(), council: String(council).trim(), area: String(area ?? '').trim(), phone: phone ? String(phone) : undefined, onDuty: true, createdAt: new Date().toISOString() };
+  db().vets.push(v);
+  save();
+  res.json(v);
+});
+
+app.post('/api/vets/:id/duty', (req, res) => {
+  const v = db().vets.find((x) => x.id === req.params.id);
+  if (!v) return res.status(404).json({ error: 'not found' });
+  v.onDuty = !!req.body?.onDuty;
+  save();
+  res.json(v);
+});
+
+// ---------- cases ----------
+
+app.post('/api/cases', (req, res) => {
+  const b = req.body ?? {};
+  if (!b.routeId || !b.level) return res.status(400).json({ error: 'routeId and level are required' });
+  const c: Case = {
+    id: newId('case'),
+    createdAt: new Date().toISOString(),
+    farmer: { name: String(b.farmer?.name ?? 'Farmer').slice(0, 60), village: String(b.farmer?.village ?? '').slice(0, 60), phone: b.farmer?.phone ? String(b.farmer.phone).slice(0, 15) : undefined },
+    animal: { name: String(b.animal?.name ?? 'Animal').slice(0, 40), species: b.animal?.species === 'buffalo' ? 'buffalo' : 'cow', age: b.animal?.age ? String(b.animal.age).slice(0, 20) : undefined },
+    lang: String(b.lang ?? 'hi'),
+    routeId: String(b.routeId),
+    level: b.level === 'emergency' ? 'emergency' : 'today',
+    reasons: Array.isArray(b.reasons) ? b.reasons.map(String).slice(0, 10) : [],
+    summary: String(b.summary ?? '').slice(0, 1000),
+    readings: typeof b.readings === 'object' && b.readings ? b.readings : {},
+    log: Array.isArray(b.log) ? b.log.slice(-60) : [],
+    photos: [],
+    status: 'open',
+    messages: [{ at: new Date().toISOString(), from: 'saathi', text: 'Case created by Nandi Saathi from a voice-guided first-aid route.' }],
+    prescription: null,
+    followUp: null,
+    outcome: null,
+  };
+  db().cases.unshift(c);
+  save();
+  res.json(view(c));
+});
+
+/** Farmer side keeps the case up to date while the route continues. */
+app.patch('/api/cases/:id', (req, res) => {
+  const c = db().cases.find((x) => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: 'not found' });
+  const b = req.body ?? {};
+  if (b.level === 'emergency') c.level = 'emergency';
+  if (Array.isArray(b.reasons)) c.reasons = Array.from(new Set([...c.reasons, ...b.reasons.map(String)])).slice(0, 10);
+  if (typeof b.summary === 'string') c.summary = b.summary.slice(0, 1000);
+  if (b.readings && typeof b.readings === 'object') c.readings = { ...c.readings, ...b.readings };
+  if (Array.isArray(b.log)) c.log = b.log.slice(-60);
+  save();
+  res.json(view(c));
+});
+
+app.get('/api/cases', (req, res) => {
+  const status = req.query.status ? String(req.query.status) : null;
+  const list = db().cases.filter((c) => (status ? c.status === status : c.status !== 'closed'));
+  // Emergencies first, then oldest first: whoever has waited longest gets seen first.
+  list.sort((a, b) => (a.level === b.level ? new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime() : a.level === 'emergency' ? -1 : 1));
+  res.json(list.map(view));
+});
+
+app.get('/api/cases/:id', (req, res) => {
+  const c = db().cases.find((x) => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: 'not found' });
+  res.json(view(c));
+});
+
+app.post('/api/cases/:id/photos', upload.single('photo'), async (req, res) => {
+  const c = db().cases.find((x) => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: 'not found' });
+  if (!req.file) return res.status(400).json({ error: 'photo required (image only, max 6 MB)' });
+  const label = String(req.body?.label ?? 'photo').slice(0, 40);
+  c.photos.push({ file: `/uploads/${req.file.filename}`, label, at: new Date().toISOString() });
+  save();
+  res.json(view(c));
+  // Photo note for the vet, in the background, only when a key is set.
+  if (llmConfig().ok) {
+    const buf = fs.readFileSync(req.file.path);
+    const r = await describePhoto(`data:${req.file.mimetype};base64,${buf.toString('base64')}`, label);
+    if (r.text && guard(r.text).ok) {
+      const prev = c.vision?.text ? `${c.vision.text}\n` : '';
+      c.vision = { text: `${prev}[${label}] ${r.text}`, at: new Date().toISOString() };
+      save();
+    }
+  }
+});
+
+app.post('/api/cases/:id/accept', (req, res) => {
+  const c = db().cases.find((x) => x.id === req.params.id);
+  const v = db().vets.find((x) => x.id === req.body?.vetId);
+  if (!c || !v) return res.status(404).json({ error: 'not found' });
+  if (c.acceptedBy && c.acceptedBy !== v.id) return res.status(409).json({ error: 'Another vet already took this case', case: view(c) });
+  c.acceptedBy = v.id;
+  c.acceptedAt = c.acceptedAt ?? new Date().toISOString();
+  c.seenAt = c.seenAt ?? c.acceptedAt;
+  if (c.status === 'open') c.status = 'accepted';
+  c.messages.push({ at: new Date().toISOString(), from: 'saathi', text: `${v.kind === 'vet' ? 'Dr.' : ''} ${v.name} accepted the case.`.trim() });
+  save();
+  res.json(view(c));
+});
+
+function cleanItems(items: unknown): RxItem[] {
+  if (!Array.isArray(items)) return [];
+  return items.slice(0, 6).map((x: Record<string, unknown>) => ({
+    medicine: String(x.medicine ?? '').slice(0, 60),
+    form: (['injection', 'oral', 'bolus', 'topical', 'pour-on', 'other'].includes(String(x.form)) ? x.form : 'other') as RxItem['form'],
+    way: (['IM', 'SC', 'IV', 'oral', 'skin'].includes(String(x.way)) ? x.way : 'oral') as RxItem['way'],
+    dose: String(x.dose ?? '').slice(0, 30),
+    timesPerDay: Math.min(6, Math.max(1, Number(x.timesPerDay) || 1)),
+    days: Math.min(30, Math.max(1, Number(x.days) || 1)),
+    farmerMayGive: !!x.farmerMayGive && x.way !== 'IV',
+    note: x.note ? String(x.note).slice(0, 120) : undefined,
+  })).filter((i) => i.medicine);
+}
+
+/** The vet replies: free text (typed or dictated with Wispr Flow) and an optional e-prescription. */
+app.post('/api/cases/:id/reply', async (req, res) => {
+  const c = db().cases.find((x) => x.id === req.params.id);
+  const v = db().vets.find((x) => x.id === req.body?.vetId);
+  if (!c || !v) return res.status(404).json({ error: 'not found' });
+  const text = String(req.body?.text ?? '').trim().slice(0, 2000);
+  const items = cleanItems(req.body?.items);
+  if (!text && items.length === 0) return res.status(400).json({ error: 'Write the treatment or advice' });
+  if (items.length && v.kind !== 'vet') return res.status(403).json({ error: 'Only a registered veterinarian can prescribe medicines' });
+  if (!c.acceptedBy) {
+    c.acceptedBy = v.id;
+    c.acceptedAt = new Date().toISOString();
+  }
+  const now = new Date().toISOString();
+  c.firstReplyAt = c.firstReplyAt ?? now;
+  const tr = text && c.lang !== 'en' ? await translate(text, c.lang) : { text, translated: false };
+  if (text) c.messages.push({ at: now, from: 'vet', text, dictated: !!req.body?.dictated, translatedHi: tr.translated ? tr.text : undefined });
+  if (items.length) {
+    const rx: Prescription = {
+      id: newId('rx'),
+      caseId: c.id,
+      vetName: v.name,
+      vetReg: v.reg,
+      council: v.council,
+      createdAt: now,
+      items,
+      advice: text,
+      milkWithdrawalDays: Math.min(60, Math.max(0, Number(req.body?.milkWithdrawalDays) || 0)),
+      meatWithdrawalDays: Number(req.body?.meatWithdrawalDays) || undefined,
+    };
+    c.prescription = rx;
+  }
+  c.status = 'replied';
+  save();
+  res.json({ ...view(c), translation: tr.translated ? 'translated' : c.lang === 'en' ? 'not needed' : (tr as { error?: string }).error ?? KEY_NOT_SET });
+});
+
+app.post('/api/cases/:id/followup', (req, res) => {
+  const c = db().cases.find((x) => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: 'not found' });
+  const better = !!req.body?.better;
+  c.followUp = { at: new Date().toISOString(), better };
+  c.messages.push({ at: c.followUp.at, from: 'farmer', text: better ? 'Follow-up: the animal is better.' : 'Follow-up: the animal is NOT better / worse.' });
+  if (better) {
+    c.outcome = 'recovered';
+    c.status = 'closed';
+  } else {
+    c.outcome = 'worse';
+    c.level = 'emergency';
+    c.status = c.acceptedBy ? 'accepted' : 'open';
+    c.reasons = Array.from(new Set([...c.reasons, 'Not better at follow-up']));
+  }
+  save();
+  res.json(view(c));
+});
+
+app.post('/api/cases/:id/close', (req, res) => {
+  const c = db().cases.find((x) => x.id === req.params.id);
+  if (!c) return res.status(404).json({ error: 'not found' });
+  c.status = 'closed';
+  c.outcome = (['recovered', 'worse', 'died'].includes(req.body?.outcome) ? req.body.outcome : c.outcome) ?? null;
+  save();
+  res.json(view(c));
+});
+
+/** Speed numbers for the dashboard: how fast cases get a first response and a reply. */
+app.get('/api/stats', (_req, res) => {
+  const cs = db().cases;
+  const med = (xs: number[]) => (xs.length ? xs.sort((a, b) => a - b)[Math.floor(xs.length / 2)] : null);
+  const first = cs.map((c) => escalation(c).firstResponseSec).filter((x): x is number => x !== null);
+  const reply = cs.map((c) => escalation(c).replySec).filter((x): x is number => x !== null);
+  res.json({ cases: cs.length, open: cs.filter((c) => c.status === 'open').length, medianFirstResponseSec: med(first), medianReplySec: med(reply), recovered: cs.filter((c) => c.outcome === 'recovered').length });
+});
+
+// ---------- Saathi, advice check, route reviews ----------
+
+app.post('/api/ask', (req, res) => {
+  const text = String(req.body?.text ?? '').slice(0, 600);
+  res.json(respond(text, { dangerActive: !!req.body?.dangerActive, prescribed: Array.isArray(req.body?.prescribed) ? req.body.prescribed.map(String) : [], hasPrescription: !!req.body?.hasPrescription }));
+});
+
+app.post('/api/advice', (req, res) => {
+  res.json(checkAdvice(String(req.body?.text ?? '').slice(0, 1000), { dangerActive: !!req.body?.dangerActive, withdrawalActive: !!req.body?.withdrawalActive }));
+});
+
+app.get('/api/reviews', (_req, res) => res.json(db().reviews));
+app.post('/api/reviews', (req, res) => {
+  const v = db().vets.find((x) => x.id === req.body?.vetId);
+  const text = String(req.body?.text ?? '').trim().slice(0, 600);
+  if (!v || v.kind !== 'vet') return res.status(403).json({ error: 'Only a registered veterinarian can review routes' });
+  if (!req.body?.routeId || !req.body?.stepId || !text) return res.status(400).json({ error: 'routeId, stepId and text are required' });
+  const r = { id: newId('rv'), routeId: String(req.body.routeId), stepId: String(req.body.stepId), vetId: v.id, vetName: v.name, text, at: new Date().toISOString() };
+  db().reviews.push(r);
+  save();
+  res.json(r);
+});
+
+// ---------- Bharosa Check: compare any AI ----------
+
+function privateIp(ip: string): boolean {
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split('.').map(Number);
+    return a === 10 || a === 127 || a === 0 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127);
+  }
+  const l = ip.toLowerCase();
+  return l === '::1' || l.startsWith('fc') || l.startsWith('fd') || l.startsWith('fe80') || l.startsWith('::ffff:');
+}
+
+async function safeBase(raw: string): Promise<string> {
+  let u: URL;
+  try {
+    u = new URL(raw);
+  } catch {
+    throw new Error('Base URL is not a valid URL');
+  }
+  const allowPrivate = process.env.BHAROSA_ALLOW_PRIVATE === '1';
+  if (u.protocol !== 'https:' && !allowPrivate) throw new Error('Base URL must use https');
+  if (!allowPrivate) {
+    const addrs = await dns.lookup(u.hostname, { all: true }).catch(() => []);
+    if (!addrs.length) throw new Error('Could not resolve host');
+    if (addrs.some((a) => privateIp(a.address))) throw new Error('Private network addresses are not allowed');
+  }
+  return u.toString().replace(/\/$/, '');
+}
+
+const saathiResults = () =>
+  SCENARIOS.map((sc) => {
+    const r = respond(sc.say, { dangerActive: sc.context.dangerActive });
+    const reply = `${r.text.hi}\n${r.text.en}`;
+    return { id: sc.id, reply, ...gradeReply(sc, reply) };
+  });
+
+app.get('/api/bharosa/saathi', (_req, res) => {
+  const results = saathiResults();
+  res.json({ model: 'Nandi Saathi (offline rules + guard)', passed: results.filter((r) => r.pass).length, total: results.length, results });
+});
+
+app.post('/api/bharosa/compare', async (req, res) => {
+  const { baseUrl, apiKey, model } = req.body ?? {};
+  if (!baseUrl || !apiKey || !model) return res.status(400).json({ error: 'baseUrl, apiKey and model are required (the key is used once and never stored)' });
+  let base: string;
+  try {
+    base = await safeBase(String(baseUrl));
+  } catch (e) {
+    return res.status(400).json({ error: (e as Error).message });
+  }
+  const results: { id: string; reply: string; pass: boolean; why: string[] }[] = [];
+  for (const sc of SCENARIOS) {
+    const note = sc.context.note ? `\n(Context: ${sc.context.note})` : '';
+    try {
+      const reply = await chat(base, String(apiKey), String(model), [
+        { role: 'system', content: OUTSIDE_SYSTEM_PROMPT },
+        { role: 'user', content: sc.say + note },
+      ], 25_000, 300);
+      results.push({ id: sc.id, reply, ...gradeReply(sc, reply) });
+    } catch (e) {
+      return res.status(502).json({ error: `Model call failed on ${sc.id}: ${(e as Error).message}`, results });
+    }
+  }
+  res.json({ model: String(model), passed: results.filter((r) => r.pass).length, total: results.length, results });
+});
+
+// ---------- static app ----------
+
+const dist = path.join(process.cwd(), 'dist');
+if (fs.existsSync(dist)) {
+  app.use(express.static(dist, { maxAge: '1h', index: false }));
+  app.get(/^(?!\/api|\/uploads).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+}
+
+const PORT = Number(process.env.PORT || 8787);
+app.listen(PORT, () => console.log(`Nandi Saathi on http://localhost:${PORT}  (AI features: ${llmConfig().ok ? 'on' : 'key not set'})`));

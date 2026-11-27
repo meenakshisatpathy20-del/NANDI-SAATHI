@@ -1,0 +1,140 @@
+/**
+ * Browser speech: recognition (Web Speech API) and synthesis.
+ * If recognition is missing (some browsers), every screen has big buttons and a
+ * text box, which also works with Wispr Flow dictation on desktop.
+ */
+import { speechCode } from '../../shared/i18n/lang';
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+const SR: any = typeof window !== 'undefined' ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null;
+
+export const recognitionSupported = (): boolean => !!SR;
+export const synthesisSupported = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window;
+
+export interface ListenOptions {
+  lang: string;
+  continuous?: boolean;
+  onPartial?: (text: string) => void;
+}
+
+/**
+ * Listen once (or continuously for `ms`) and resolve with everything heard.
+ * Resolves with '' on silence, error or no support. Never throws.
+ */
+export function listen(opts: ListenOptions & { ms?: number; signal?: AbortSignal }): Promise<string> {
+  return new Promise((resolve) => {
+    if (!SR) return resolve('');
+    const rec = new SR();
+    rec.lang = speechCode(opts.lang);
+    rec.interimResults = true;
+    rec.continuous = !!opts.continuous;
+    rec.maxAlternatives = 1;
+    let finals = '';
+    let interim = '';
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      try {
+        rec.abort();
+      } catch {
+        /* ignore */
+      }
+      resolve(`${finals} ${interim}`.trim());
+    };
+    rec.onresult = (e: any) => {
+      interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) finals += ` ${r[0].transcript}`;
+        else interim += ` ${r[0].transcript}`;
+      }
+      opts.onPartial?.(`${finals} ${interim}`.trim());
+      if (!opts.continuous && finals.trim()) finish();
+    };
+    rec.onerror = () => finish();
+    rec.onend = () => {
+      // Chrome stops after silence; keep going while a timed window is open.
+      if (!done && opts.continuous && opts.ms) {
+        try {
+          rec.start();
+          return;
+        } catch {
+          /* fall through */
+        }
+      }
+      finish();
+    };
+    opts.signal?.addEventListener('abort', finish);
+    if (opts.ms) setTimeout(finish, opts.ms);
+    try {
+      rec.start();
+    } catch {
+      finish();
+    }
+  });
+}
+
+// ---------- synthesis ----------
+
+let voices: SpeechSynthesisVoice[] = [];
+if (synthesisSupported()) {
+  const load = () => (voices = window.speechSynthesis.getVoices());
+  load();
+  window.speechSynthesis.onvoiceschanged = load;
+}
+
+export function hasVoiceFor(lang: string): boolean {
+  if (!synthesisSupported()) return false;
+  const prefix = speechCode(lang).slice(0, 2).toLowerCase();
+  if (prefix === 'en') return true;
+  return voices.some((v) => v.lang.toLowerCase().replace('_', '-').startsWith(prefix));
+}
+
+let muted = false;
+export const setMuted = (m: boolean) => {
+  muted = m;
+  if (m) stopSpeaking();
+};
+export const isMuted = () => muted;
+
+let speakingListeners: ((on: boolean) => void)[] = [];
+export const onSpeaking = (fn: (on: boolean) => void) => {
+  speakingListeners.push(fn);
+  return () => {
+    speakingListeners = speakingListeners.filter((f) => f !== fn);
+  };
+};
+const emit = (on: boolean) => speakingListeners.forEach((f) => f(on));
+
+/** Speak and resolve when finished. Slightly slow by default: clearer for elders and noisy sheds. */
+export function speak(text: string, lang: string, rate = 0.92): Promise<void> {
+  return new Promise((resolve) => {
+    if (muted || !synthesisSupported() || !text) return resolve();
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const code = speechCode(lang);
+    u.lang = code;
+    const v = voices.find((x) => x.lang.replace('_', '-') === code) ?? voices.find((x) => x.lang.startsWith(code.slice(0, 2)));
+    if (v) u.voice = v;
+    u.rate = rate;
+    let settled = false;
+    const end = () => {
+      if (settled) return;
+      settled = true;
+      emit(false);
+      resolve();
+    };
+    u.onend = end;
+    u.onerror = end;
+    emit(true);
+    synth.speak(u);
+    setTimeout(end, Math.min(30000, 1800 + text.length * 85));
+  });
+}
+
+export function stopSpeaking(): void {
+  if (synthesisSupported()) window.speechSynthesis.cancel();
+  emit(false);
+}

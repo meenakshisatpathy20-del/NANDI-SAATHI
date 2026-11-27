@@ -1,0 +1,10 @@
+{
+  "name": "Nandi Saathi",
+  "short_name": "Nandi Saathi",
+  "description": "Voice directions for cattle first aid",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FFF6E5",
+  "theme_color": "#FFC83D",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
