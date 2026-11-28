@@ -96,7 +96,7 @@ export default function AdviceCheck() {
         <b>{t('उदाहरण आज़माइए', 'Try an example')}</b>
         <div className="row" style={{ marginTop: 8 }}>
           {EXAMPLES.map((e) => (
-            <button key={e} className="chip-btn" onClick={() => { setText(e); check(e); }}>{e}</button>
+            <button key={e} className="chip-btn wrap" onClick={() => { setText(e); check(e); }}>{e}</button>
           ))}
         </div>
       </div>

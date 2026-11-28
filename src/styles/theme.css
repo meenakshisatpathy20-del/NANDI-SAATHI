@@ -319,3 +319,24 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700;
 @media (max-width: 640px) {
   .doodle-bg .sun { width: 96px; top: 96px; right: -34px; opacity: .55; }
 }
+
+/* ---------- responsive tuning ---------- */
+.brand > span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.topbar .chip-btn { flex: 0 0 auto; }
+.chip-btn.wrap { white-space: normal; text-align: left; height: auto; }
+@media (max-width: 380px) {
+  .brand { font-size: 18px; gap: 6px; }
+  .brand img { width: 32px; height: 32px; }
+  .brand small { display: none; }
+  .topbar { gap: 6px; padding-inline: 10px; }
+  .topbar .chip-btn { padding: 4px 9px; font-size: 14px; min-height: 36px; }
+  .page { padding-inline: 12px; }
+  .btn.big { font-size: 22px; min-height: 64px; padding-inline: 16px; }
+}
+/* Desktop: use the width, give the 3D cowshed room */
+@media (min-width: 1200px) {
+  .page { max-width: 1240px; }
+  .player { grid-template-columns: 1.4fr 1fr; }
+  .stage { height: min(64vh, 620px); }
+  .tiles { grid-template-columns: repeat(4, 1fr); }
+}
