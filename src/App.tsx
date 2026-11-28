@@ -15,6 +15,7 @@ const DoseGuide = lazy(() => import('./pages/DoseGuide'));
 const VetPortal = lazy(() => import('./pages/VetPortal'));
 const Bharosa = lazy(() => import('./pages/Bharosa'));
 const Settings = lazy(() => import('./pages/Settings'));
+const Parchi = lazy(() => import('./pages/Parchi'));
 
 export default function App() {
   const { data } = useStore();
@@ -61,6 +62,7 @@ export default function App() {
               <Route path="/vet" element={<VetPortal />} />
               <Route path="/bharosa" element={<Bharosa />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/parchi" element={<Parchi />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           )}

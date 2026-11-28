@@ -3,9 +3,8 @@ import { Link } from 'react-router-dom';
 import { useStore } from '../state/store';
 import { useT } from '../lib/i18n';
 import { api, type CaseView } from '../lib/api';
-import { ROUTES } from '../../shared/routes/routes';
-import type { RouteId } from '../../shared/nlp/intent';
 import { CowFace } from '../components/Doodles';
+import { caseTitle } from '../lib/titles';
 
 export default function Cases() {
   const { data } = useStore();
@@ -39,7 +38,7 @@ export default function Cases() {
             <div className="row">
               <CowFace size={56} colour={a?.colour} species={c.animal.species} mood={c.status === 'closed' ? 'happy' : 'sick'} />
               <div style={{ flex: 1 }}>
-                <b>{c.animal.name}: {ROUTES[c.routeId as RouteId]?.title[lang] ?? c.routeId}</b>
+                <b>{caseTitle(c.routeId, lang).icon} {c.animal.name}: {caseTitle(c.routeId, lang).title}</b>
                 <div className="faint">{new Date(c.createdAt).toLocaleString()}</div>
               </div>
               <span className="pill">{c.status === 'closed' ? (c.outcome === 'recovered' ? '✅' : '✔') : c.status === 'replied' ? '💬' : c.vet ? '👩‍⚕️' : '⏳'}</span>

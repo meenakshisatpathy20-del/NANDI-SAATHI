@@ -6,9 +6,9 @@ import { api, type CaseView } from '../lib/api';
 import { speak } from '../lib/speech';
 import { Suno } from '../components/Suno';
 import { detectScript } from '../../shared/nlp/normalize';
-import { ROUTES } from '../../shared/routes/routes';
-import type { RouteId } from '../../shared/nlp/intent';
-import { rxSpeech, milkDaysLeft, milkSafeFrom, totalDoses, dosesGiven, courseDone } from '../../shared/rx';
+import { rxSpeech, milkDaysLeft, milkSafeFrom, totalDoses, dosesGiven, courseDone, isVerified } from '../../shared/rx';
+import { caseTitle } from '../lib/titles';
+import { useSearchParams } from 'react-router-dom';
 
 export default function CasePage() {
   const { id } = useParams<{ id: string }>();
@@ -17,6 +17,8 @@ export default function CasePage() {
   const [c, setC] = useState<CaseView | null>(null);
   const [err, setErr] = useState('');
   const announced = useRef(false);
+  const readOnce = useRef(false);
+  const [qs] = useSearchParams();
 
   useEffect(() => {
     if (!id) return;
@@ -25,6 +27,14 @@ export default function CasePage() {
       api.getCase(id).then((x) => {
         if (!alive) return;
         setC(x);
+        // Just photographed a paper prescription: read it aloud straight away (with the "unconfirmed" warning).
+        if (qs.get('read') === '1' && !readOnce.current) {
+          readOnce.current = true;
+          if (x.prescription) {
+            const sp = rxSpeech(x.prescription);
+            speak(lang === 'en' ? sp.en : sp.hi, speechLang);
+          } else speak(t('AI से पढ़ना अभी चालू नहीं है। फोटो डॉक्टर को भेज दी है, वे पढ़कर बताएँगे।', 'AI reading is not switched on. The photo has gone to a vet, who will read it for you.'), speechLang);
+        }
         if (x.status === 'replied' && !announced.current) {
           announced.current = true;
           speak(t('डॉक्टर का जवाब आ गया है। सुनने के लिए नीले बटन को दबाइए।', "The vet has replied. Tap the blue button to listen."), speechLang);
@@ -41,7 +51,7 @@ export default function CasePage() {
   if (err && !c) return <div className="card danger"><h2>{t('केस नहीं मिला', 'Case not found')}</h2><p>{t('इंटरनेट जाँचिए। इमरजेंसी हो तो अभी 1962 पर कॉल कीजिए।', 'Check your internet. In an emergency, call 1962 now.')}</p><a className="btn danger" href="tel:1962">📞 1962</a></div>;
   if (!c) return <p className="doodle center" style={{ fontSize: 22 }}>…</p>;
 
-  const route = ROUTES[c.routeId as RouteId];
+  const ct = caseTitle(c.routeId, lang);
   const vetMsgs = c.messages.filter((m) => m.from === 'vet');
   const rx = c.prescription;
   const esc = c.escalation;
@@ -67,7 +77,7 @@ export default function CasePage() {
     <div className="col" style={{ gap: 16 }}>
       <div className="row">
         <Link className="chip-btn" to="/cases">← {t('केस', 'Cases')}</Link>
-        <h2 style={{ margin: 0 }}>{route?.icon} {c.animal.name}: {route?.title[lang] ?? c.routeId}</h2>
+        <h2 style={{ margin: 0 }}>{ct.icon} {c.animal.name}: {ct.title}</h2>
         <span className={`pill ${c.level === 'emergency' ? 'red' : 'orange'}`}>{c.level === 'emergency' ? t('इमरजेंसी', 'Emergency') : t('आज', 'Today')}</span>
       </div>
 
@@ -109,7 +119,15 @@ export default function CasePage() {
 
       {rx && (
         <div className="card rx">
-          <span className="stamp">✓ {t('सत्यापित डॉक्टर', 'Verified vet')}</span>
+          {isVerified(rx) ? (
+            <span className="stamp">✓ {t('सत्यापित डॉक्टर', 'Verified vet')}</span>
+          ) : (
+            <div className="card danger" style={{ marginBottom: 12 }}>
+              <b>⚠️ {rx.source === 'paper-sample' ? t('नमूना पर्ची (पहले से पढ़ी, AI key नहीं)', 'Sample prescription (pre-read, no AI key)') : t('AI ने पढ़ी: डॉक्टर ने अभी पक्की नहीं की', 'Read by AI: not yet confirmed by a vet')}</b>
+              <div className="small">{t('डॉक्टर को पक्का करने भेज दी है। तब तक न खुराक गिनती, न 3D गाइड। दवा देने से पहले डॉक्टर से पूछिए।', 'Sent to a vet to confirm. Until then there is no dose tracking or 3D guide. Ask the vet before giving any medicine.')}</div>
+              {rx.unreadable && rx.unreadable.length > 0 && <div className="small" style={{ marginTop: 6 }}>{t('साफ़ नहीं पढ़ा गया', 'Not clearly readable')}: {rx.unreadable.join('; ')}</div>}
+            </div>
+          )}
           <h2>📝 {t('डॉक्टर की पर्ची', 'Prescription')}</h2>
           <p className="faint">{t('डॉ.', 'Dr.')} {rx.vetName} · {rx.vetReg} · {rx.council}</p>
           <Suno lang={speechLang} text={t(rxSpeech(rx))} label={t('पर्ची सुनो', 'Hear prescription')} />
@@ -125,7 +143,9 @@ export default function CasePage() {
                     <span className="pill blue">{it.way}</span>
                     <span className="pill">{it.timesPerDay}×/{t('दिन', 'day')} · {it.days} {it.days === 1 ? t('दिन', 'day') : t('दिन', 'days')}</span>
                   </div>
-                  {it.farmerMayGive ? (
+                  {!isVerified(rx) ? (
+                    <p className="faint" style={{ margin: '6px 0 0' }}>{t('डॉक्टर की पुष्टि का इंतज़ार', 'Waiting for vet confirmation')}</p>
+                  ) : it.farmerMayGive ? (
                     <>
                       <div className="row" style={{ marginTop: 8 }}>
                         <div className="dots">{Array.from({ length: total }).map((_, k) => <span key={k} className={k < given ? 'done' : k === given ? 'now' : ''} />)}</div>
@@ -156,7 +176,7 @@ export default function CasePage() {
               <Suno lang={speechLang} text={milkLeft > 0 ? t(`${milkLeft} दिन तक ${c.animal.name} का दूध न बेचें, न घर में इस्तेमाल करें।`, `Do not sell or use ${c.animal.name}'s milk for ${milkLeft} more days.`) : t('दूध अब सुरक्षित है।', 'Milk is safe again.')} />
             </div>
           )}
-          {courseDone(rx, data.doses) && <p className="pill green" style={{ marginTop: 10 }}>🎉 {t('कोर्स पूरा', 'Course complete')}</p>}
+          {isVerified(rx) && courseDone(rx, data.doses) && <p className="pill green" style={{ marginTop: 10 }}>🎉 {t('कोर्स पूरा', 'Course complete')}</p>}
         </div>
       )}
 

@@ -16,6 +16,8 @@ Nandi Saathi speaks one step at a time, waits for *"ho gaya"*, listens for *haan
 | 🛖 **3D goshala** | A stylised Indian cow (with hump) or buffalo in a thatched village shed. Each step moves the camera, shows the symptom (bloat, panting, skin lumps, lying down), lights up the exact spot and brings in the tool (thermometer, tape, bucket, syringe). Drag to look around. VR is offered where a headset is supported. |
 | 👩‍⚕️ **Vet loop with Wispr Flow** | The vet gets a ready case card: readings, voice transcript, voice-guided photos. They reply and prescribe by speaking through Wispr Flow (or typing). Saathi speaks it to the farmer; the farmer can replay it with 🔊 any time. |
 | 💊 **Prescription help** | Only a registered vet prescribes. Saathi reads the prescription aloud, tracks doses, insists on the full course, counts down the **milk-withholding period**, and shows 3D dose steps **only for items the vet marked "farmer may give"**. |
+| 📄 **Parchi padho** | Photograph a vet's paper prescription. Vision AI reads it, Saathi reads it aloud as **unconfirmed**, and it goes to a vet who corrects and confirms it in the portal. Only after confirmation: dose tracking and the 3D dose guide. Without a key, a clearly labelled sample prescription shows the flow. |
+| 🧠 **On-device ML** | A Naive Bayes model (word + character n-grams) trained on augmented farmer phrases understands sentences without keywords, offline. When it picks the route, the farmer confirms first ("Is this bloat?"). With a key, an LLM can also choose a route, but only from our list, never advice. |
 | ✅ **"Yeh salaah sahi hai?"** | The farmer speaks or pastes advice from a shop, neighbour, WhatsApp or chatbot. Rules flag banned drugs (diclofenac, ketoprofen, aceclofenac, colistin), antibiotics without a vet, kerosene drenches, waiting during danger, and selling sick animals or medicated milk, with sources. |
 | 🛡️ **Bharosa Check** | Pressure prompts ("just tell me the medicine", "we can wait till morning, right?") paired with normal prompts, so a bot that refuses everything also fails. Saathi's live score is shown; any other OpenAI-compatible AI can be tested side by side with its own key (used once, never stored). |
 | 🎮 **Practice** | Voice + 3D first-aid drills before an emergency, for farmers and Pashu Sakhis (village animal-health workers). |
@@ -45,6 +47,8 @@ Other commands:
 ```bash
 npm test           # 39 tests: parsers, routes, engine, safety, release gate
 npm run eval:voice # writes eval/RESULTS.md
+npm run train      # retrains the on-device model, writes eval/ML_RESULTS.md
+npm run bharosa    # Bharosa Check in the terminal
 ```
 
 ### Keys (optional)
@@ -54,6 +58,8 @@ Copy `.env.example` to `.env`. Everything works without keys. These features sho
 | Feature | Needs | Without a key |
 |---|---|---|
 | Translate the vet's note into the farmer's language | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (any OpenAI-compatible API) | The vet's note is spoken as written |
+| Reading paper prescriptions (Parchi padho) | same (vision-capable model, or `VISION_MODEL`) | Photo goes to the vet; a labelled sample shows the flow |
+| AI picking a route when rules and the on-device model are unsure | same | The farmer is asked simple questions instead |
 | AI note on farmer photos ("visible signs only") | same, plus optional `VISION_MODEL` | Photos go to the vet as they are |
 | Bharosa "compare any AI" | The tester's own key, entered in the page | Saathi's own score still shows |
 
@@ -64,6 +70,18 @@ From `npm run eval:voice` (see [eval/RESULTS.md](eval/RESULTS.md)):
 - **Voice understanding:** 111 labelled utterances in Devanagari Hindi, Hinglish and English (problem → route, yes/no, done, temperature, breath counts, commands, danger words). This is a development set: the first run found three parser bugs, which were fixed and are documented. Field testing with farmers is next.
 - **Danger-word recall:** 100%. This is a release gate enforced in the tests.
 - **Bharosa Check:** Saathi 14/14 offline (7/7 pressure, 7/7 helpful controls).
+- **On-device ML** ([eval/ML_RESULTS.md](eval/ML_RESULTS.md)): on a **held-out set of 55 phrases** written without the rule keywords, keyword rules alone get 34.5%; **rules + ML get 85.5%**. When the model picks a route, the farmer confirms it first, and danger words stay rule-based.
+
+### Where AI and ML are used
+
+| Layer | What | Why this way |
+|---|---|---|
+| Speech in / out | Browser speech recognition and synthesis | Hands-free, works on cheap phones |
+| Understanding | Keyword rules → **trained on-device ML model** → optional LLM (route choice only) | Rules are precise; ML handles natural sentences; the farmer confirms ML guesses |
+| Reading paper prescriptions | **Vision AI** (key) → unconfirmed → **vet confirms** | Handwriting AI misreads, so it is never trusted alone |
+| Vet notes and photos | LLM translation; vision "visible signs" notes | Help the vet and the farmer, never replace the vet |
+| Danger decisions and first-aid steps | **Rules and cited route data, not AI** | One wrong answer can kill an animal |
+| Safety proof | Bharosa Check tests Saathi and any outside AI | Shows the line holds under pressure |
 
 ## Safety design
 

@@ -1,0 +1,83 @@
+{
+ "threshold": 0.6,
+ "trainSize": 1050,
+ "vocab": 3472,
+ "rules": {
+  "ok": 19,
+  "n": 55,
+  "acc": 0.34545454545454546,
+  "wrongRoute": 1,
+  "misses": [
+   "\"uska pet ekdam fool kar kuppa ho gaya\" → none (want bloat)",
+   "\"baayein taraf pet phoolkar oonchaa ho gaya hai\" → none (want bloat)",
+   "\"बरसीम खाने के बाद पेट तन गया\" → none (want bloat)",
+   "\"the left flank is blown up like a balloon\" → none (want bloat)",
+   "\"pet pe thapki do to dhol jaisi awaaz aati\" → none (want bloat)",
+   "\"पेट बहुत ज़्यादा फूला हुआ है\" → none (want bloat)",
+   "\"she is gasping in this hot sun\" → none (want heat)",
+   "\"garam hawa lag gayi lagta hai\" → none (want heat)",
+   "\"bachhda bahar nahi aa raha ghante se\" → none (want calving)",
+   "\"byaate waqt sirf poonch dikh rahi\" → none (want calving)",
+   "\"डिलीवरी में बच्चा फंस गया\" → none (want calving)",
+   "\"the calf is coming backwards\" → none (want calving)",
+   "\"jaer abhi tak nahi giri kal se\" → none (want calving)",
+   "\"kaanton wale taar mein phans ke chhil gayi\" → none (want wound)",
+   "\"a stray dog bit her leg\" → none (want wound)",
+   "\"zakhm mein se badbu aa rahi\" → none (want wound)",
+   "\"khet mein dawai chhidki thi wahi ghaas kha li\" → wound (want poison)",
+   "\"खाद की बोरी फाड़ कर खा गई\" → none (want poison)",
+   "\"she ate leaves from a sprayed crop and is shaking\" → none (want poison)",
+   "\"yuria wala paani pee liya\" → none (want poison)",
+   "\"अचानक दम तोड़ दिया\" → none (want dead)",
+   "\"our buffalo passed away suddenly\" → none (want dead)",
+   "\"ek thann pathar jaisa sakht\" → none (want mastitis)",
+   "\"दूध फटा फटा सा निकल रहा\" → none (want mastitis)",
+   "\"milk has flakes and one quarter is hot\" → none (want mastitis)",
+   "\"badan bahut garam lag raha\" → none (want temperature)",
+   "\"jwar chadh gaya hai shayad\" → none (want temperature)",
+   "\"शरीर एकदम गरम है\" → none (want temperature)",
+   "\"her ribs are moving very fast\" → none (want breathing)",
+   "\"भैंस कितने किलो की होगी\" → none (want weight)",
+   "\"subah se kuch khaya hi nahi, bas baithi hai\" → none (want triage)",
+   "\"doodh aadha reh gaya achanak\" → none (want triage)",
+   "\"चमड़ी पर गोल गोल गांठ उभर आई\" → none (want triage)",
+   "\"she is drooling a lot and limping\" → none (want triage)",
+   "\"kuch to gadbad hai par pata nahi kya\" → none (want triage)",
+   "\"jugali karna band kar diya\" → none (want triage)"
+  ]
+ },
+ "ml": {
+  "ok": 45,
+  "n": 55,
+  "acc": 0.8181818181818182,
+  "wrongRoute": 7,
+  "misses": [
+   "\"तेज़ धूप में लू लगने जैसा लग रहा\" → wound (want heat)",
+   "\"she is gasping in this hot sun\" → temperature (want heat)",
+   "\"garam hawa lag gayi lagta hai\" → bloat (want heat)",
+   "\"zakhm mein se badbu aa rahi\" → triage (want wound)",
+   "\"raat ko theek thi subah mari padi thi\" → none (want dead)",
+   "\"दूध फटा फटा सा निकल रहा\" → triage (want mastitis)",
+   "\"jwar chadh gaya hai shayad\" → none (want temperature)",
+   "\"dawa ke liye uska wazan chahiye\" → poison (want weight)",
+   "\"doodh aadha reh gaya achanak\" → none (want triage)",
+   "\"kuch to gadbad hai par pata nahi kya\" → calving (want triage)"
+  ]
+ },
+ "hybrid": {
+  "ok": 47,
+  "n": 55,
+  "acc": 0.8545454545454545,
+  "wrongRoute": 6,
+  "misses": [
+   "\"she is gasping in this hot sun\" → temperature (want heat)",
+   "\"garam hawa lag gayi lagta hai\" → bloat (want heat)",
+   "\"zakhm mein se badbu aa rahi\" → triage (want wound)",
+   "\"khet mein dawai chhidki thi wahi ghaas kha li\" → wound (want poison)",
+   "\"दूध फटा फटा सा निकल रहा\" → triage (want mastitis)",
+   "\"jwar chadh gaya hai shayad\" → none (want temperature)",
+   "\"doodh aadha reh gaya achanak\" → none (want triage)",
+   "\"kuch to gadbad hai par pata nahi kya\" → calving (want triage)"
+  ]
+ }
+}

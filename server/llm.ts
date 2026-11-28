@@ -78,3 +78,35 @@ export async function describePhoto(dataUrl: string, label: string): Promise<{ t
     return { error: (e as Error).message };
   }
 }
+
+export interface ParchiRead {
+  vetName: string | null;
+  vetReg: string | null;
+  items: { medicine: string; form: string; way: string; dose: string; timesPerDay: number; days: number; clear: boolean }[];
+  milkWithdrawalDays: number | null;
+  advice: string | null;
+  unreadable: string[];
+}
+
+/**
+ * Read a photographed (often handwritten) veterinary prescription into structured data.
+ * The result is ALWAYS shown as unverified until a vet confirms it.
+ */
+export async function readPrescription(dataUrl: string): Promise<{ data?: ParchiRead; error?: string }> {
+  const c = llmConfig();
+  if (!c.ok) return { error: KEY_NOT_SET };
+  try {
+    const out = await chat(c.base!, c.key!, c.vision!, [
+      {
+        role: 'system',
+        content:
+          'You transcribe a photographed Indian veterinary prescription for cattle. Copy exactly what is written; do not add, correct or suggest any medicine or dose. If a word or number is not clearly legible, put that line in "unreadable" and set "clear": false for that item. Expand standard abbreviations only for frequency (OD=1/day, BD=2/day, TDS=3/day). Reply with JSON only: {"vetName": string|null, "vetReg": string|null, "items": [{"medicine": string, "form": "injection"|"oral"|"bolus"|"topical"|"pour-on"|"other", "way": "IM"|"SC"|"IV"|"oral"|"skin", "dose": string, "timesPerDay": number, "days": number, "clear": boolean}], "milkWithdrawalDays": number|null, "advice": string|null, "unreadable": string[]}',
+      },
+      { role: 'user', content: [{ type: 'text', text: 'Transcribe this prescription.' }, { type: 'image_url', image_url: { url: dataUrl } }] },
+    ], 40_000, 700);
+    const json = out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1);
+    return { data: JSON.parse(json) as ParchiRead };
+  } catch (e) {
+    return { error: `Could not read the prescription: ${(e as Error).message}` };
+  }
+}

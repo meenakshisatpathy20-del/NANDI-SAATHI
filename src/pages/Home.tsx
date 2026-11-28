@@ -10,6 +10,8 @@ import { CowFace } from '../components/Doodles';
 import { heatNow, HEAT_TEXT, type HeatNow } from '../lib/weather';
 import { api, type CaseView } from '../lib/api';
 import { rxSpeech } from '../../shared/rx';
+import { parseYesNo } from '../../shared/nlp/parse';
+import { caseTitle } from '../lib/titles';
 
 const EMERGENCY: RouteId[] = ['bloat', 'heat', 'calving', 'wound', 'poison', 'dead'];
 const CHECKS: RouteId[] = ['temperature', 'breathing', 'mastitis', 'weight', 'triage'];
@@ -26,6 +28,8 @@ export default function Home() {
   const [heatErr, setHeatErr] = useState('');
   const [cases, setCases] = useState<CaseView[]>([]);
   const animal = data.animals.find((a) => a.id === animalId) ?? data.animals[0];
+  /** The on-device ML model suggested a route: the farmer confirms before it starts. */
+  const [suggest, setSuggest] = useState<{ route: RouteId; confidence: number; via: 'ml' | 'llm' } | null>(null);
 
   useEffect(() => onSpeaking((on) => setState((s) => (on ? 'speaking' : s === 'speaking' ? 'idle' : s))), []);
 
@@ -62,9 +66,34 @@ export default function Home() {
       await speak(lang === 'en' ? s.en : s.hi, speechLang);
       return;
     }
+    if (r.action.type === 'route' && r.understood?.source === 'ml') {
+      const id = r.action.id;
+      setSuggest({ route: id, confidence: r.understood.confidence, via: 'ml' });
+      await speak(id === 'triage' ? t('मैं कुछ सवाल पूछकर देखती हूँ। ठीक है? हाँ या नहीं बोलिए।', 'Let me ask a few questions. Okay? Say yes or no.') : t(`मुझे लगता है यह ${ROUTES[id].title.hi} है। सही है? हाँ या नहीं बोलिए।`, `I think this is ${ROUTES[id].title.en.toLowerCase()}. Is that right? Say yes or no.`), speechLang);
+      if (recognitionSupported()) {
+        const ans = parseYesNo(await listen({ lang: speechLang, ms: 7000 }));
+        if (ans !== null) confirmSuggest(ans, id);
+      }
+      return;
+    }
+    // Neither rules nor the on-phone model understood: ask the AI (if a key is set) to pick one of our routes.
+    if (r.action.type === 'route' && r.action.id === 'triage' && !r.understood) {
+      const ai = await api.understand(text).catch(() => null);
+      if (ai?.route && ai.route !== 'none' && ai.route in ROUTES && ai.route !== 'triage') {
+        const id = ai.route as RouteId;
+        setSuggest({ route: id, confidence: ai.confidence ?? 0, via: 'llm' });
+        await speak(t(`मुझे लगता है यह ${ROUTES[id].title.hi} है। सही है?`, `I think this is ${ROUTES[id].title.en.toLowerCase()}. Is that right?`), speechLang);
+        return;
+      }
+    }
     await speak(t(r.text), speechLang);
     if (r.action.type === 'route') go(r.action.id);
     if (r.action.type === 'vet') go('triage', '&vet=1');
+  };
+
+  const confirmSuggest = (yes: boolean, id: RouteId) => {
+    setSuggest(null);
+    go(yes ? id : 'triage');
   };
 
   const tapMic = async () => {
@@ -145,12 +174,28 @@ export default function Home() {
         </form>
       </div>
 
+      {suggest && (
+        <div className="card sky step-card" role="dialog" aria-label="confirm">
+          <div className="row">
+            <span style={{ fontSize: 40 }}>{ROUTES[suggest.route].icon}</span>
+            <div style={{ flex: 1 }}>
+              <h2 style={{ margin: 0 }}>{suggest.route === 'triage' ? t('कुछ सवाल पूछूँ?', 'Shall I ask a few questions?') : t(`क्या यह ${ROUTES[suggest.route].title.hi} है?`, `Is this ${ROUTES[suggest.route].title.en.toLowerCase()}?`)}</h2>
+              <div className="faint">🧠 {suggest.via === 'ml' ? t('फ़ोन के ML मॉडल ने समझा', 'Understood by the on-phone ML model') : t('AI ने समझा', 'Understood by AI')} · {Math.round(suggest.confidence * 100)}%</div>
+            </div>
+          </div>
+          <div className="answer-row" style={{ marginTop: 10 }}>
+            <button className="btn yes big" onClick={() => confirmSuggest(true, suggest.route)}>👍 {t('हाँ', 'Yes')}</button>
+            <button className="btn no big" onClick={() => confirmSuggest(false, suggest.route)}>👎 {t('नहीं', 'No')}</button>
+          </div>
+        </div>
+      )}
+
       {cases.filter((c) => c.status !== 'closed').map((c) => (
         <Link key={c.id} to={`/case/${c.id}`} className={`card ${c.level === 'emergency' ? 'danger' : 'warn'}`} style={{ textDecoration: 'none' }}>
           <div className="row">
             <span style={{ fontSize: 34 }}>{c.status === 'replied' ? '💬' : c.vet ? '👩‍⚕️' : '⏳'}</span>
             <div style={{ flex: 1 }}>
-              <b>{c.animal.name}: {ROUTES[c.routeId as RouteId]?.title[lang] ?? c.routeId}</b>
+              <b>{c.animal.name}: {caseTitle(c.routeId, lang).title}</b>
               <div className="small">
                 {c.status === 'replied' ? t('डॉक्टर का जवाब आ गया! सुनिए →', 'The vet has replied! Listen →') : c.vet ? t(`डॉ. ${c.vet.name} देख रहे हैं`, `Dr. ${c.vet.name} is on it`) : t('डॉक्टर ढूँढ रहे हैं…', 'Finding a vet…')}
               </div>
@@ -197,6 +242,11 @@ export default function Home() {
       </div>
 
       <div className="tiles" style={{ gridTemplateColumns: 'repeat(2, 1fr)' }}>
+        <Link to="/parchi" className="tile" style={{ background: 'var(--sky-soft)' }}>
+          <span className="emoji">📄</span>
+          <span className="t-title">{t('पर्ची पढ़ो', 'Read my prescription')}</span>
+          <span className="t-sub">{t('कागज़ की पर्ची की फोटो, AI पढ़े, डॉक्टर पक्का करें', 'Photo of a paper prescription, AI reads, vet confirms')}</span>
+        </Link>
         <Link to="/check" className="tile" style={{ background: 'var(--leaf-soft)' }}>
           <span className="emoji">✅</span>
           <span className="t-title">{t('यह सलाह सही है?', 'Is this advice right?')}</span>

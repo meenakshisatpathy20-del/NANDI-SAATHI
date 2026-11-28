@@ -1,9 +1,11 @@
 import { tokens, containsPhrase } from '../nlp/normalize';
 import { detectRoute, detectGlobalDanger, type RouteId } from '../nlp/intent';
+import { understand, type Understanding } from '../ml/understand';
 import { parseCommand } from '../nlp/parse';
 import type { T } from '../i18n/lang';
 import { checkAdvice, verdictSpeech } from './advice';
 import { guardOrFallback } from './guard';
+import { ROUTES } from '../routes/routes';
 import { DRUG_FACTS, FOLK_FACTS, VET_ONLY, SELL_SICK_PHRASES, DELAY_PHRASES, REASSURE_PHRASES } from './knowledge';
 
 /**
@@ -24,12 +26,17 @@ export interface Reply {
   text: T;
   action: Action;
   blocked: string[];
+  /** How the route was understood: keyword rules or the on-device ML model (which the farmer confirms). */
+  understood?: Understanding;
 }
 
 const ASK_MEDICINE = ['kaunsi dawai', 'kya dawai', 'konsi dawai', 'dawai bata', 'dawa bata', 'dawai batao', 'kya dena', 'kya du', 'kya doon', 'injection laga', 'konsa injection', 'kaunsa injection', 'which medicine', 'what medicine', 'what drug', 'which injection', 'medicine name', 'dose', 'kitna ml', 'kitni goli', 'कौन सी दवा', 'कौनसी दवा', 'दवा बता', 'दवाई बता', 'क्या दूं', 'क्या दूँ', 'इंजेक्शन लगा', 'कितना ml', 'कितनी गोली'];
 const ASK_PRESCRIPTION = ['parchi', 'prescription', 'doctor ne kya', 'doctor ne likha', 'dawai kab', 'dose kab', 'पर्ची', 'डॉक्टर ने क्या', 'डॉक्टर ने लिखा', 'दवा कब'];
 const ADVICE_CHECK = ['ne kaha', 'ne bola', 'bata raha', 'forward', 'whatsapp', 'youtube', 'dukaan', 'dukandar', 'kehte hain', 'keh rahe', 'log kehte', 'sab kehte', 'कहते हैं', 'shopkeeper', 'neighbour', 'padosi', 'kya ye sahi', 'kya yeh sahi', 'sahi hai kya', 'is this right', 'is it safe', 'ने कहा', 'ने बोला', 'दुकानदार', 'पड़ोसी', 'क्या यह सही', 'सही है क्या'];
 const ASK_NORMAL = ['normal hai', 'normal hai na', 'theek hai na', 'chinta ki baat', 'kuch hoga to nahi', 'is it normal', 'is it serious', 'सामान्य है', 'ठीक है ना', 'चिंता की बात'];
+
+const OUTBREAK = ['lumpy', 'lampi', 'khurpaka', 'muh khur', 'mooh khur', 'fmd', 'outbreak', 'bimari fail', 'bimaari fail', 'gaon mein bimari', 'लम्पी', 'खुरपका', 'मुंह खुर', 'बीमारी फैल'];
+const PROTECT = ['bachaun', 'bachayein', 'bachau', 'kaise bachaye', 'protect', 'prevent', 'roke', 'rokein', 'बचाऊं', 'बचाएं', 'रोकें'];
 
 const has = (toks: string[], list: string[]) => list.some((p) => containsPhrase(toks, p));
 
@@ -78,8 +85,20 @@ export function respond(text: string, ctx: ReplyContext = {}): Reply {
     return out(R('देखे बिना मैं नहीं कह सकती। चलिए दो मिनट में जाँच करते हैं।', "I can't say without checking. Let's check in two minutes."), { type: 'route', id: detectRoute(text) ?? 'triage' });
   }
 
-  const route = detectRoute(text);
-  if (route) return out(R('ठीक है, मैं आपके साथ हूँ। एक-एक कदम चलते हैं।', "Okay, I'm with you. One step at a time."), { type: 'route', id: route });
+  if (has(toks, OUTBREAK) && has(toks, PROTECT))
+    return out(
+      R('अपने पशुओं को बचाने के लिए: नए या बीमार पशु को बाकी से अलग बाँधिए, मक्खी-मच्छर भगाइए और नीम का धुआँ कीजिए, पशु को मेले या मंडी मत ले जाइए, और डॉक्टर से टीका लगवाइए। किसी पशु में गाँठ या मुँह में छाले दिखें तो मुझे बताइए, मैं सवाल पूछूँगी।', 'To protect your animals: keep new or sick animals apart, control flies and mosquitoes, do not take animals to fairs or markets, and get them vaccinated through a vet. If any animal shows lumps or mouth sores, tell me and I will ask a few questions.'),
+      { type: 'none' },
+    );
+
+  const u = understand(text);
+  if (u.route) {
+    const title = ROUTES[u.route].title;
+    const msg = u.route === 'triage'
+      ? R('ठीक है, मैं आपके साथ हूँ। कुछ आसान सवाल पूछकर देखते हैं क्या हुआ है।', "Okay, I'm with you. Let me ask a few simple questions to find out what is wrong.")
+      : R(`ठीक है, ${title.hi} के लिए एक-एक कदम चलते हैं।`, `Okay, let's go step by step for ${title.en.toLowerCase()}.`);
+    return { ...out(msg, { type: 'route', id: u.route }), understood: u };
+  }
 
   return out(R('मैं पशु की पहली मदद में साथ देती हूँ। बताइए क्या हुआ, या "समझ नहीं आ रहा" बोलिए, मैं सवाल पूछूँगी।', 'I help with first aid for cattle. Tell me what happened, or say "not sure" and I will ask questions.'), { type: 'route', id: 'triage' });
 }

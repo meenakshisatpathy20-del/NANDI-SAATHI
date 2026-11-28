@@ -35,7 +35,14 @@ export interface Prescription {
   advice: string;
   milkWithdrawalDays: number;
   meatWithdrawalDays?: number;
+  /** false = read from a paper prescription by AI and not yet confirmed by a vet. */
+  verified?: boolean;
+  source?: 'vet-app' | 'paper-ai' | 'paper-sample';
+  /** Lines the AI could not read clearly. */
+  unreadable?: string[];
 }
+
+export const isVerified = (rx: Prescription) => rx.verified !== false;
 
 export interface DoseLog {
   rxId: string;
@@ -53,11 +60,17 @@ export function totalDoses(it: RxItem): number {
 
 /** What Saathi says when the farmer taps "Suno" on a prescription. */
 export function rxSpeech(rx: Prescription): T {
-  const hi: string[] = [`डॉक्टर ${rx.vetName} की पर्ची।`];
-  const en: string[] = [`Prescription from Dr. ${rx.vetName}.`];
+  const unverified = !isVerified(rx);
+  const hi: string[] = unverified
+    ? ['ध्यान दीजिए: यह कागज़ की पर्ची AI ने पढ़ी है। डॉक्टर ने अभी पक्की नहीं की। दवा देने से पहले डॉक्टर से पक्का कीजिए।']
+    : [`डॉक्टर ${rx.vetName} की पर्ची।`];
+  const en: string[] = unverified
+    ? ['Note: this paper prescription was read by AI and is not yet confirmed by a vet. Confirm with the vet before giving any medicine.']
+    : [`Prescription from Dr. ${rx.vetName}.`];
   rx.items.forEach((it, i) => {
-    hi.push(`${i + 1}. ${it.medicine}, ${FORM_HI[it.form]}, ${it.dose}, ${WAY_HI[it.way]}, दिन में ${it.timesPerDay} बार, ${it.days} दिन।${it.farmerMayGive ? ' यह आप घर पर दे सकते हैं, डॉक्टर ने अनुमति दी है।' : ' यह डॉक्टर या पैरावेट देंगे।'}`);
-    en.push(`${i + 1}. ${it.medicine}, ${it.form}, ${it.dose}, ${WAY_EN[it.way]}, ${it.timesPerDay} time(s) a day for ${it.days} day(s).${it.farmerMayGive ? ' The vet allows you to give this at home.' : ' The vet or paravet will give this.'}`);
+    const who = unverified ? { hi: '', en: '' } : it.farmerMayGive ? { hi: ' यह आप घर पर दे सकते हैं, डॉक्टर ने अनुमति दी है।', en: ' The vet allows you to give this at home.' } : { hi: ' यह डॉक्टर या पैरावेट देंगे।', en: ' The vet or paravet will give this.' };
+    hi.push(`${i + 1}. ${it.medicine}, ${FORM_HI[it.form]}, ${it.dose}, ${WAY_HI[it.way]}, दिन में ${it.timesPerDay} बार, ${it.days} दिन।${who.hi}`);
+    en.push(`${i + 1}. ${it.medicine}, ${it.form}, ${it.dose}, ${WAY_EN[it.way]}, ${it.timesPerDay} time(s) a day for ${it.days} day(s).${who.en}`);
   });
   if (rx.milkWithdrawalDays > 0) {
     hi.push(`दवा के बाद ${rx.milkWithdrawalDays} दिन तक इस पशु का दूध न बेचें, न घर में इस्तेमाल करें।`);
@@ -104,7 +117,8 @@ export interface GuideStep {
 
 export function doseGuide(rx: Prescription, item: number): GuideStep[] | null {
   const it = rx.items[item];
-  if (!it || !it.farmerMayGive || it.way === 'IV') return null;
+  // Never for an AI-read paper prescription until a vet confirms it.
+  if (!it || !isVerified(rx) || !it.farmerMayGive || it.way === 'IV') return null;
   const by: T = { hi: `डॉक्टर ${rx.vetName} ने लिखा है`, en: `Dr. ${rx.vetName} has prescribed` };
   const steps: GuideStep[] = [
     { say: { hi: `${by.hi}: ${it.medicine}, ${it.dose}। पहले दवा का नाम पैकेट पर मिलाइए। अलग हो तो मत दीजिए।`, en: `${by.en}: ${it.medicine}, ${it.dose}. First match the name on the pack. If it is different, do not give it.` }, tool: 'bag' },
@@ -128,3 +142,6 @@ export function doseGuide(rx: Prescription, item: number): GuideStep[] | null {
   steps.push({ say: { hi: 'आधा घंटा पशु पर नज़र रखिए। काँपना, साँस तेज़ या सूजन हो तो तुरंत डॉक्टर को बताइए।', en: 'Watch the animal for half an hour. If it trembles, breathes fast or swells, tell the vet right away.' }, focus: 'nose' });
   return steps;
 }
+
+/** Title for a case card: a first-aid route or a paper prescription. */
+export const PARCHI_TITLE: T = { hi: 'कागज़ की पर्ची', en: 'Paper prescription' };

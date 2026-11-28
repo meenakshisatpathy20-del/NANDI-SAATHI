@@ -3,7 +3,8 @@ import { api, setVetToken, type CaseView, type VetView } from '../lib/api';
 import { fmtSec } from '../lib/i18n';
 import { ROUTE_LIST, ROUTES } from '../../shared/routes/routes';
 import type { RouteId } from '../../shared/nlp/intent';
-import type { RxItem } from '../../shared/rx';
+import { isVerified, type RxItem } from '../../shared/rx';
+import { caseTitle } from '../lib/titles';
 
 /**
  * Vet portal. Built for speed: emergencies ring, the case card is ready to read,
@@ -233,7 +234,7 @@ function Queue({ me }: { me: VetView }) {
           <div key={c.id} className={`card queue-item ${c.level} ${sel === c.id ? 'selected' : ''}`} onClick={() => setSel(c.id)} role="button" tabIndex={0}>
             <span style={{ fontSize: 30 }}>{c.level === 'emergency' ? '🔴' : '🟠'}</span>
             <div>
-              <b>{c.animal.name} ({c.animal.species}): {ROUTES[c.routeId as RouteId]?.title.en ?? c.routeId}</b>
+              <b>{caseTitle(c.routeId, 'en').icon} {c.animal.name} ({c.animal.species}): {caseTitle(c.routeId, 'en').title}</b>
               <div className="small">{c.reasons.slice(0, 2).join(' · ') || 'Farmer request'}</div>
               <div className="faint">{c.farmer.name}, {c.farmer.village || '—'} · {c.photos.length} photo(s)</div>
             </div>
@@ -252,8 +253,10 @@ function Queue({ me }: { me: VetView }) {
 function CaseDetail({ c, me, onChange }: { c: CaseView; me: VetView; onChange: (c: CaseView) => void }) {
   const [text, setText] = useState('');
   const { bind, dictated, setDictated } = useDictationAware();
-  const [items, setItems] = useState<RxItem[]>([]);
-  const [milkDays, setMilkDays] = useState(0);
+  // A paper prescription read by AI arrives pre-filled: the vet corrects it and confirms.
+  const toConfirm = c.prescription && !isVerified(c.prescription) ? c.prescription : null;
+  const [items, setItems] = useState<RxItem[]>(toConfirm ? toConfirm.items.map((i) => ({ ...i })) : []);
+  const [milkDays, setMilkDays] = useState(toConfirm?.milkWithdrawalDays ?? 0);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
   const mine = c.vet?.id === me.id;
@@ -321,6 +324,12 @@ function CaseDetail({ c, me, onChange }: { c: CaseView; me: VetView; onChange: (
 
       {!taken && (
         <div className="card col">
+          {toConfirm && (
+            <div className="card warn" style={{ padding: 12 }}>
+              <b>📄 Paper prescription to confirm</b>
+              <div className="small">{toConfirm.source === 'paper-sample' ? 'Sample prescription (pre-read; no AI key set).' : 'Read by AI from the photo above. Check every medicine, dose and day against the photo, correct anything wrong, then confirm.'}{toConfirm.unreadable?.length ? ` Unclear: ${toConfirm.unreadable.join('; ')}` : ''}</div>
+            </div>
+          )}
           <div className="wispr">
             <span className="logo">W</span>
             <div style={{ flex: 1 }}>
@@ -357,7 +366,7 @@ function CaseDetail({ c, me, onChange }: { c: CaseView; me: VetView; onChange: (
             <p className="faint">Paravets give first-aid advice; only a registered veterinarian can prescribe.</p>
           )}
           {msg && <p className="pill blue">{msg}</p>}
-          <button className="btn primary big block" disabled={busy || (!text.trim() && !items.length)} onClick={send}>{busy ? '…' : '📤 Send to farmer'}</button>
+          <button className="btn primary big block" disabled={busy || (!text.trim() && !items.length)} onClick={send}>{busy ? '…' : toConfirm ? '✅ Confirm prescription & send to farmer' : '📤 Send to farmer'}</button>
         </div>
       )}
     </div>

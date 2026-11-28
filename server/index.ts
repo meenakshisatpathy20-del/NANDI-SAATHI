@@ -6,7 +6,9 @@ import dns from 'node:dns/promises';
 import net from 'node:net';
 import crypto from 'node:crypto';
 import { db, save, newId, type Case, type Vet } from './db';
-import { llmConfig, translate, describePhoto, chat, KEY_NOT_SET } from './llm';
+import { llmConfig, translate, describePhoto, readPrescription, chat, KEY_NOT_SET } from './llm';
+import { SAMPLE_PARCHI } from '../shared/parchi-sample';
+import { ROUTE_LIST } from '../shared/routes/routes';
 import { respond } from '../shared/safety/responder';
 import { checkAdvice } from '../shared/safety/advice';
 import { guard } from '../shared/safety/guard';
@@ -225,6 +227,73 @@ app.post('/api/cases/:id/photos', upload.single('photo'), async (req, res) => {
   }
 });
 
+/**
+ * "Parchi padho": the farmer photographs a paper prescription. Vision AI reads it
+ * (when a key is set); the result is UNVERIFIED and goes to a vet to confirm.
+ */
+app.post('/api/parchi', upload.single('photo'), async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'photo required (image only, max 6 MB)' });
+  const b = req.body ?? {};
+  const now = new Date().toISOString();
+  const c: Case = {
+    id: newId('case'),
+    createdAt: now,
+    farmer: { name: String(b.farmerName ?? 'Farmer').slice(0, 60), village: String(b.village ?? '').slice(0, 60), phone: b.phone ? String(b.phone).slice(0, 15) : undefined },
+    animal: { name: String(b.animalName ?? 'Animal').slice(0, 40), species: b.species === 'buffalo' ? 'buffalo' : 'cow' },
+    lang: String(b.lang ?? 'hi'),
+    routeId: 'parchi',
+    level: 'today',
+    reasons: ['Paper prescription: please confirm what AI read'],
+    summary: 'Farmer photographed a paper prescription with Parchi padho.',
+    readings: {},
+    log: [],
+    photos: [{ file: `/uploads/${req.file.filename}`, label: 'Paper prescription', at: now }],
+    status: 'open',
+    messages: [],
+    prescription: null,
+    followUp: null,
+    outcome: null,
+  };
+  let ai: string;
+  const cfg = llmConfig();
+  const toItems = (items: { medicine: string; form: string; way: string; dose: string; timesPerDay: number; days: number }[]) =>
+    cleanItems(items.map((i) => ({ ...i, farmerMayGive: false })));
+  if (cfg.ok) {
+    const buf = fs.readFileSync(req.file.path);
+    const r = await readPrescription(`data:${req.file.mimetype};base64,${buf.toString('base64')}`);
+    if (r.data) {
+      c.prescription = { id: newId('rx'), caseId: c.id, vetName: r.data.vetName || 'unknown (paper)', vetReg: r.data.vetReg || '—', council: '—', createdAt: now, items: toItems(r.data.items ?? []), advice: r.data.advice ?? '', milkWithdrawalDays: Math.max(0, Math.min(60, Number(r.data.milkWithdrawalDays) || 0)), verified: false, source: 'paper-ai', unreadable: (r.data.unreadable ?? []).map(String).slice(0, 10) };
+      ai = 'read by AI (unverified)';
+    } else ai = r.error ?? 'AI could not read it';
+  } else if (b.sample === '1') {
+    c.prescription = { id: newId('rx'), caseId: c.id, vetName: SAMPLE_PARCHI.vetName, vetReg: SAMPLE_PARCHI.vetReg, council: '—', createdAt: now, items: SAMPLE_PARCHI.items, advice: SAMPLE_PARCHI.advice, milkWithdrawalDays: SAMPLE_PARCHI.milkWithdrawalDays, verified: false, source: 'paper-sample', unreadable: [] };
+    ai = 'sample prescription (pre-read, no AI key set)';
+  } else ai = KEY_NOT_SET + ' — the vet will read the photo instead';
+  c.messages.push({ at: now, from: 'saathi', text: `Paper prescription received: ${ai}.` });
+  db().cases.unshift(c);
+  save();
+  res.json({ ...view(c), ai });
+});
+
+/** Understanding fallback: an LLM may only CHOOSE one of our routes, never write advice. */
+app.post('/api/understand', async (req, res) => {
+  const text = String(req.body?.text ?? '').slice(0, 400);
+  const cfg = llmConfig();
+  if (!cfg.ok) return res.json({ route: null, error: KEY_NOT_SET });
+  const ids = ROUTE_LIST.map((r) => r.id);
+  try {
+    const out = await chat(cfg.base!, cfg.key!, cfg.model!, [
+      { role: 'system', content: `A farmer describes a problem with a cow or buffalo (Hindi, Hinglish or English). Choose the single best matching first-aid route id from this list, or "none": ${ROUTE_LIST.map((r) => `${r.id} (${r.title.en})`).join(', ')}. Reply with JSON only: {"route": "<id or none>", "confidence": 0-1}. Do not give any advice.` },
+      { role: 'user', content: text },
+    ], 12_000, 60);
+    const j = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)) as { route?: string; confidence?: number };
+    const route = ids.includes(j.route as never) ? j.route : null;
+    res.json({ route, confidence: Math.max(0, Math.min(1, Number(j.confidence) || 0)) });
+  } catch (e) {
+    res.json({ route: null, error: (e as Error).message });
+  }
+});
+
 app.post('/api/cases/:id/accept', (req, res) => {
   const c = db().cases.find((x) => x.id === req.params.id);
   if (!c) return res.status(404).json({ error: 'not found' });
@@ -285,6 +354,8 @@ app.post('/api/cases/:id/reply', async (req, res) => {
       advice: text,
       milkWithdrawalDays: Math.min(60, Math.max(0, Number(req.body?.milkWithdrawalDays) || 0)),
       meatWithdrawalDays: Number(req.body?.meatWithdrawalDays) || undefined,
+      verified: true,
+      source: 'vet-app',
     };
     c.prescription = rx;
   }

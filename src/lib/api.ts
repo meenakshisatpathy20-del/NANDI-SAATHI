@@ -69,6 +69,13 @@ export const api = {
   reply: (id: string, body: unknown) => post<CaseView & { translation: string }>(`/api/cases/${id}/reply`, body),
   followUp: (id: string, better: boolean) => post<CaseView>(`/api/cases/${id}/followup`, { better }),
   close: (id: string, outcome: string) => post<CaseView>(`/api/cases/${id}/close`, { outcome }),
+  parchi: (blob: Blob, fields: Record<string, string>) => {
+    const fd = new FormData();
+    fd.append('photo', blob, 'parchi.jpg');
+    Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
+    return fetch('/api/parchi', { method: 'POST', body: fd }).then((r) => j<CaseView & { ai: string }>(r));
+  },
+  understand: (text: string) => post<{ route: string | null; confidence?: number; error?: string }>('/api/understand', { text }),
   vets: () => fetch('/api/vets').then((r) => j<VetView[]>(r)),
   registerVet: (body: unknown) => post<VetView & { token: string }>('/api/vets', body),
   loginVet: (reg: string, token: string) => post<VetView>('/api/vets/login', { reg, token }),

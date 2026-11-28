@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "bharosa": "tsx shared/safety/cli.ts",
-    "eval:voice": "tsx tests/voice-eval.ts"
+    "eval:voice": "tsx tests/voice-eval.ts",
+    "train": "tsx shared/ml/train.ts"
   },
   "dependencies": {
     "express": "^4.21.1",
