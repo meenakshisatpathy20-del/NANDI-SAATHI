@@ -14,6 +14,8 @@ export interface Vet {
   phone?: string;
   onDuty: boolean;
   demo?: boolean;
+  /** sha256 of the vet's access code (never stored in plain text). */
+  tokenHash?: string;
   createdAt: string;
 }
 

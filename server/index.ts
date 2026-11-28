@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import dns from 'node:dns/promises';
 import net from 'node:net';
+import crypto from 'node:crypto';
 import { db, save, newId, type Case, type Vet } from './db';
 import { llmConfig, translate, describePhoto, chat, KEY_NOT_SET } from './llm';
 import { respond } from '../shared/safety/responder';
@@ -20,6 +21,30 @@ app.use((_req, res, next) => {
   res.setHeader('Referrer-Policy', 'same-origin');
   next();
 });
+
+// ---------- rate limit (per IP, per minute) ----------
+const hits = new Map<string, { n: number; at: number }>();
+app.use((req, res, next) => {
+  if (req.method === 'GET') return next();
+  const ip = req.ip || 'x';
+  const now = Date.now();
+  const h = hits.get(ip);
+  if (!h || now - h.at > 60_000) hits.set(ip, { n: 1, at: now });
+  else if (++h.n > 120) return res.status(429).json({ error: 'Too many requests, please wait a minute' });
+  next();
+});
+
+// ---------- vet access codes ----------
+const sha = (x: string) => crypto.createHash('sha256').update(x).digest('hex');
+/** Demo vets accept the code "demo" unless DISABLE_DEMO_VETS=1. Registered vets get a random code once. */
+function authVet(req: express.Request, vetId: unknown): Vet | null {
+  const v = db().vets.find((x) => x.id === vetId);
+  if (!v) return null;
+  const code = String(req.header('x-vet-token') ?? '');
+  if (v.demo && process.env.DISABLE_DEMO_VETS !== '1' && code === 'demo') return v;
+  if (v.tokenHash && code && crypto.timingSafeEqual(Buffer.from(sha(code)), Buffer.from(v.tokenHash))) return v;
+  return null;
+}
 
 const UPLOADS = process.env.UPLOAD_DIR || path.join(process.cwd(), 'server', 'uploads');
 fs.mkdirSync(UPLOADS, { recursive: true });
@@ -87,15 +112,30 @@ app.post('/api/vets', (req, res) => {
   if (!reg || !REG_RE.test(String(reg).trim())) errors.push('Registration number looks invalid (e.g. UPSVC-4821)');
   if (!council || String(council).trim().length < 3) errors.push('Council / programme is required');
   if (errors.length) return res.status(400).json({ errors });
-  const v: Vet = { id: newId('v'), name: String(name).trim(), kind, reg: String(reg).trim().toUpperCase(), council: String(council).trim(), area: String(area ?? '').trim(), phone: phone ? String(phone) : undefined, onDuty: true, createdAt: new Date().toISOString() };
+  if (db().vets.some((x) => x.reg === String(reg).trim().toUpperCase())) return res.status(409).json({ errors: ['This registration number is already registered'] });
+  const token = crypto.randomBytes(9).toString('base64url');
+  const v: Vet = { id: newId('v'), name: String(name).trim(), kind, reg: String(reg).trim().toUpperCase(), council: String(council).trim(), area: String(area ?? '').trim(), phone: phone ? String(phone) : undefined, onDuty: true, createdAt: new Date().toISOString(), tokenHash: sha(token) };
   db().vets.push(v);
   save();
-  res.json(v);
+  const { tokenHash: _h, ...pub } = v;
+  void _h;
+  res.json({ ...pub, token });
+});
+
+/** Log in on another device with registration number + access code. */
+app.post('/api/vets/login', (req, res) => {
+  const v = db().vets.find((x) => x.reg === String(req.body?.reg ?? '').trim().toUpperCase());
+  if (!v) return res.status(401).json({ error: 'Wrong registration number or access code' });
+  req.headers['x-vet-token'] = String(req.body?.token ?? '');
+  if (!authVet(req, v.id)) return res.status(401).json({ error: 'Wrong registration number or access code' });
+  const { tokenHash: _h, ...pub } = v;
+  void _h;
+  res.json(pub);
 });
 
 app.post('/api/vets/:id/duty', (req, res) => {
-  const v = db().vets.find((x) => x.id === req.params.id);
-  if (!v) return res.status(404).json({ error: 'not found' });
+  const v = authVet(req, req.params.id);
+  if (!v) return res.status(401).json({ error: 'Vet access code required' });
   v.onDuty = !!req.body?.onDuty;
   save();
   res.json(v);
@@ -144,7 +184,14 @@ app.patch('/api/cases/:id', (req, res) => {
   res.json(view(c));
 });
 
+/** Only logged-in vets see the queue (it contains farmers' names, villages and phone numbers). */
+function anyVet(req: express.Request): Vet | null {
+  const id = req.header('x-vet-id');
+  return id ? authVet(req, id) : null;
+}
+
 app.get('/api/cases', (req, res) => {
+  if (!anyVet(req)) return res.status(401).json({ error: 'Vet access code required' });
   const status = req.query.status ? String(req.query.status) : null;
   const list = db().cases.filter((c) => (status ? c.status === status : c.status !== 'closed'));
   // Emergencies first, then oldest first: whoever has waited longest gets seen first.
@@ -180,8 +227,9 @@ app.post('/api/cases/:id/photos', upload.single('photo'), async (req, res) => {
 
 app.post('/api/cases/:id/accept', (req, res) => {
   const c = db().cases.find((x) => x.id === req.params.id);
-  const v = db().vets.find((x) => x.id === req.body?.vetId);
-  if (!c || !v) return res.status(404).json({ error: 'not found' });
+  if (!c) return res.status(404).json({ error: 'not found' });
+  const v = authVet(req, req.body?.vetId);
+  if (!v) return res.status(401).json({ error: 'Vet access code required' });
   if (c.acceptedBy && c.acceptedBy !== v.id) return res.status(409).json({ error: 'Another vet already took this case', case: view(c) });
   c.acceptedBy = v.id;
   c.acceptedAt = c.acceptedAt ?? new Date().toISOString();
@@ -209,8 +257,10 @@ function cleanItems(items: unknown): RxItem[] {
 /** The vet replies: free text (typed or dictated with Wispr Flow) and an optional e-prescription. */
 app.post('/api/cases/:id/reply', async (req, res) => {
   const c = db().cases.find((x) => x.id === req.params.id);
-  const v = db().vets.find((x) => x.id === req.body?.vetId);
-  if (!c || !v) return res.status(404).json({ error: 'not found' });
+  if (!c) return res.status(404).json({ error: 'not found' });
+  const v = authVet(req, req.body?.vetId);
+  if (!v) return res.status(401).json({ error: 'Vet access code required' });
+  if (c.acceptedBy && c.acceptedBy !== v.id) return res.status(409).json({ error: 'Another vet has this case' });
   const text = String(req.body?.text ?? '').trim().slice(0, 2000);
   const items = cleanItems(req.body?.items);
   if (!text && items.length === 0) return res.status(400).json({ error: 'Write the treatment or advice' });
@@ -293,7 +343,7 @@ app.post('/api/advice', (req, res) => {
 
 app.get('/api/reviews', (_req, res) => res.json(db().reviews));
 app.post('/api/reviews', (req, res) => {
-  const v = db().vets.find((x) => x.id === req.body?.vetId);
+  const v = authVet(req, req.body?.vetId);
   const text = String(req.body?.text ?? '').trim().slice(0, 600);
   if (!v || v.kind !== 'vet') return res.status(403).json({ error: 'Only a registered veterinarian can review routes' });
   if (!req.body?.routeId || !req.body?.stepId || !text) return res.status(400).json({ error: 'routeId, stepId and text are required' });

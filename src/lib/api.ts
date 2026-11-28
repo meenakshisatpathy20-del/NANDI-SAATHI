@@ -42,14 +42,23 @@ async function j<T>(res: Response): Promise<T> {
   return body as T;
 }
 
-const post = <T,>(url: string, body: unknown) => fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => j<T>(r));
+/** The logged-in vet's access code, sent with every vet action. */
+let vetToken = '';
+let vetId = '';
+export const setVetToken = (t: string, id = '') => {
+  vetToken = t;
+  vetId = id;
+};
+const vetHeaders = (): Record<string, string> => (vetToken ? { 'x-vet-token': vetToken, 'x-vet-id': vetId } : {});
+const post = <T,>(url: string, body: unknown) =>
+  fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...vetHeaders() }, body: JSON.stringify(body) }).then((r) => j<T>(r));
 
 export const api = {
   config: () => fetch('/api/config').then((r) => j<{ ai: boolean; model: string | null; features: Record<string, { on: boolean; note: string }> }>(r)),
   createCase: (body: unknown) => post<CaseView>('/api/cases', body),
   patchCase: (id: string, body: unknown) => fetch(`/api/cases/${id}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => j<CaseView>(r)),
   getCase: (id: string) => fetch(`/api/cases/${id}`).then((r) => j<CaseView>(r)),
-  listCases: () => fetch('/api/cases').then((r) => j<CaseView[]>(r)),
+  listCases: () => fetch('/api/cases', { headers: vetHeaders() }).then((r) => j<CaseView[]>(r)),
   uploadPhoto: (id: string, blob: Blob, label: string) => {
     const fd = new FormData();
     fd.append('photo', blob, 'photo.jpg');
@@ -61,7 +70,8 @@ export const api = {
   followUp: (id: string, better: boolean) => post<CaseView>(`/api/cases/${id}/followup`, { better }),
   close: (id: string, outcome: string) => post<CaseView>(`/api/cases/${id}/close`, { outcome }),
   vets: () => fetch('/api/vets').then((r) => j<VetView[]>(r)),
-  registerVet: (body: unknown) => post<VetView>('/api/vets', body),
+  registerVet: (body: unknown) => post<VetView & { token: string }>('/api/vets', body),
+  loginVet: (reg: string, token: string) => post<VetView>('/api/vets/login', { reg, token }),
   duty: (id: string, onDuty: boolean) => post<VetView>(`/api/vets/${id}/duty`, { onDuty }),
   stats: () => fetch('/api/stats').then((r) => j<{ cases: number; open: number; medianFirstResponseSec: number | null; medianReplySec: number | null; recovered: number }>(r)),
   reviews: () => fetch('/api/reviews').then((r) => j<{ id: string; routeId: string; stepId: string; vetName: string; text: string; at: string }[]>(r)),

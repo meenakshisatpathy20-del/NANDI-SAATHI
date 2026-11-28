@@ -15,13 +15,14 @@ export default function DoseGuide() {
   const { data, update } = useStore();
   const { t, speechLang } = useT();
   const [c, setC] = useState<CaseView | null>(null);
+  const [missing, setMissing] = useState(false);
   const [i, setI] = useState(0);
   const [party, setParty] = useState(false);
   const idx = Number(item ?? 0);
   const animal = data.animals.find((a) => a.name === c?.animal.name) ?? data.animals[0];
 
   useEffect(() => {
-    if (caseId) api.getCase(caseId).then(setC).catch(() => setC(null));
+    if (caseId) api.getCase(caseId).then(setC).catch(() => setMissing(true));
     return () => stopSpeaking();
   }, [caseId]);
 
@@ -46,6 +47,14 @@ export default function DoseGuide() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i, steps?.length]);
 
+  if (missing)
+    return (
+      <div className="card warn">
+        <h2>{t('पर्ची नहीं मिली', 'Prescription not found')}</h2>
+        <p>{t('इंटरनेट जाँचिए या डॉक्टर से फिर पूछिए।', 'Check your internet or ask the vet again.')}</p>
+        <Link className="btn" to="/cases">← {t('केस', 'Cases')}</Link>
+      </div>
+    );
   if (!c) return <p className="doodle center">…</p>;
   if (!rx || !steps)
     return (

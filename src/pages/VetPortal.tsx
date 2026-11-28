@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { api, type CaseView, type VetView } from '../lib/api';
+import { api, setVetToken, type CaseView, type VetView } from '../lib/api';
 import { fmtSec } from '../lib/i18n';
 import { ROUTE_LIST, ROUTES } from '../../shared/routes/routes';
 import type { RouteId } from '../../shared/nlp/intent';
@@ -66,13 +66,30 @@ export default function VetPortal() {
   useEffect(() => {
     api.vets().then((v) => {
       setVets(v);
-      const saved = localStorage.getItem(VET_KEY);
-      const found = v.find((x) => x.id === saved);
-      if (found) setMe(found);
+      try {
+        const saved = JSON.parse(localStorage.getItem(VET_KEY) ?? 'null') as { id: string; token: string } | null;
+        const found = saved && v.find((x) => x.id === saved.id);
+        if (found && saved) {
+          setVetToken(saved.token, saved.id);
+          setMe(found);
+        }
+      } catch {
+        /* ignore */
+      }
     });
   }, []);
 
-  if (!me) return <VetLogin vets={vets} onLogin={(v) => { localStorage.setItem(VET_KEY, v.id); setMe(v); }} />;
+  const login = (v: VetView, token: string) => {
+    setVetToken(token, v.id);
+    try {
+      localStorage.setItem(VET_KEY, JSON.stringify({ id: v.id, token }));
+    } catch {
+      /* ignore */
+    }
+    setMe(v);
+  };
+
+  if (!me) return <VetLogin vets={vets} onLogin={login} />;
 
   return (
     <div className="col" style={{ gap: 14 }}>
@@ -81,7 +98,7 @@ export default function VetPortal() {
         <span className="pill green">✓ {me.reg}</span>
         <span className="spacer" />
         <button className={`btn small ${me.onDuty ? 'yes' : ''}`} onClick={() => api.duty(me.id, !me.onDuty).then((v) => setMe({ ...me, onDuty: v.onDuty }))}>{me.onDuty ? '🟢 On duty' : '⚪ Off duty'}</button>
-        <button className="btn small" onClick={() => { localStorage.removeItem(VET_KEY); setMe(null); }}>Log out</button>
+        <button className="btn small" onClick={() => { localStorage.removeItem(VET_KEY); setVetToken(''); setMe(null); }}>Log out</button>
       </div>
       <div className="row">
         <button className={`btn small ${tab === 'queue' ? 'sun' : ''}`} onClick={() => setTab('queue')}>🚨 Case queue</button>
@@ -92,9 +109,22 @@ export default function VetPortal() {
   );
 }
 
-function VetLogin({ vets, onLogin }: { vets: VetView[]; onLogin: (v: VetView) => void }) {
+function VetLogin({ vets, onLogin }: { vets: VetView[]; onLogin: (v: VetView, token: string) => void }) {
   const [f, setF] = useState({ name: '', kind: 'vet', reg: '', council: '', area: '' });
   const [err, setErr] = useState('');
+  const [newCode, setNewCode] = useState<{ v: VetView; token: string } | null>(null);
+  const [li, setLi] = useState({ reg: '', token: '' });
+  const [liErr, setLiErr] = useState('');
+
+  if (newCode)
+    return (
+      <div className="card leaf col" style={{ maxWidth: 620, margin: '20px auto' }}>
+        <h2>✅ Registered, Dr. {newCode.v.name}</h2>
+        <p>Your access code (shown once; keep it safe, you need it to log in on another device):</p>
+        <p className="score-big" style={{ fontSize: 40, letterSpacing: 2 }}>{newCode.token}</p>
+        <button className="btn primary" onClick={() => onLogin(newCode.v, newCode.token)}>Continue to cases →</button>
+      </div>
+    );
   return (
     <div className="col" style={{ gap: 14, maxWidth: 720, margin: '0 auto' }}>
       <h1>👩‍⚕️ Vet portal</h1>
@@ -103,17 +133,35 @@ function VetLogin({ vets, onLogin }: { vets: VetView[]; onLogin: (v: VetView) =>
         <h3>Demo accounts</h3>
         <div className="col">
           {vets.map((v) => (
-            <button key={v.id} className="btn block" style={{ justifyContent: 'flex-start' }} onClick={() => onLogin(v)}>
+            <button key={v.id} className="btn block" style={{ justifyContent: 'flex-start' }} onClick={() => onLogin(v, 'demo')}>
               {v.kind === 'vet' ? '👩‍⚕️ Dr.' : '🧑‍⚕️'} {v.name} <span className="faint">· {v.reg} · {v.area}</span> {v.demo && <span className="pill">demo</span>}
             </button>
           ))}
         </div>
       </div>
+      <form className="card sky col" onSubmit={async (e) => {
+        e.preventDefault();
+        setLiErr('');
+        try {
+          onLogin(await api.loginVet(li.reg, li.token), li.token);
+        } catch (x) {
+          setLiErr((x as Error).message);
+        }
+      }}>
+        <h3>Log in</h3>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <input className="input" style={{ flex: '1 1 180px' }} placeholder="Registration number" value={li.reg} onChange={(e) => setLi({ ...li, reg: e.target.value })} />
+          <input className="input" style={{ flex: '1 1 160px' }} type="password" placeholder="Access code" value={li.token} onChange={(e) => setLi({ ...li, token: e.target.value })} />
+          <button className="btn primary" disabled={!li.reg || !li.token}>Log in</button>
+        </div>
+        {liErr && <p className="pill red">{liErr}</p>}
+      </form>
       <form className="card col" onSubmit={async (e) => {
         e.preventDefault();
         setErr('');
         try {
-          onLogin(await api.registerVet(f));
+          const r = await api.registerVet(f);
+          setNewCode({ v: r, token: r.token });
         } catch (x) {
           setErr((x as Error).message);
         }
@@ -151,7 +199,9 @@ function Queue({ me }: { me: VetView }) {
         setCases(list);
         const fresh = list.filter((c) => c.level === 'emergency' && !c.vet && !seen.current.has(c.id));
         list.forEach((c) => seen.current.add(c.id));
-        if (!first.current && fresh.length && me.onDuty) {
+        // Unanswered emergencies past 2 minutes ring again every minute until someone takes them.
+        const overdue = list.some((c) => c.level === 'emergency' && !c.vet && c.escalation.ageSec >= c.escalation.widenAt && c.escalation.ageSec % 60 < 3);
+        if (!first.current && (fresh.length || overdue) && me.onDuty) {
           beep();
           setRinging(true);
           setTimeout(() => setRinging(false), 4000);
@@ -177,7 +227,7 @@ function Queue({ me }: { me: VetView }) {
           <span className="pill blue">Median first response: {stats?.medianFirstResponseSec != null ? fmtSec(stats.medianFirstResponseSec) : '–'}</span>
           <span className="pill yellow">Median reply: {stats?.medianReplySec != null ? fmtSec(stats.medianReplySec) : '–'}</span>
         </div>
-        {ringing && <div className="reroute ring-alert">🔔 New emergency case!</div>}
+        {ringing && <div className="reroute ring-alert">🔔 Emergency case waiting for a vet!</div>}
         {cases.length === 0 && <p className="muted">No open cases. Farmer cases appear here the moment Saathi detects danger.</p>}
         {cases.map((c) => (
           <div key={c.id} className={`card queue-item ${c.level} ${sel === c.id ? 'selected' : ''}`} onClick={() => setSel(c.id)} role="button" tabIndex={0}>

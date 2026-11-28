@@ -5,6 +5,7 @@ import { useT, fmtSec } from '../lib/i18n';
 import { api, type CaseView } from '../lib/api';
 import { speak } from '../lib/speech';
 import { Suno } from '../components/Suno';
+import { detectScript } from '../../shared/nlp/normalize';
 import { ROUTES } from '../../shared/routes/routes';
 import type { RouteId } from '../../shared/nlp/intent';
 import { rxSpeech, milkDaysLeft, milkSafeFrom, totalDoses, dosesGiven, courseDone } from '../../shared/rx';
@@ -37,7 +38,7 @@ export default function CasePage() {
     };
   }, [id, speechLang, t]);
 
-  if (err && !c) return <div className="card danger"><h2>{t('केस नहीं मिला', 'Case not found')}</h2><p>{err}</p><a className="btn danger" href="tel:1962">📞 1962</a></div>;
+  if (err && !c) return <div className="card danger"><h2>{t('केस नहीं मिला', 'Case not found')}</h2><p>{t('इंटरनेट जाँचिए। इमरजेंसी हो तो अभी 1962 पर कॉल कीजिए।', 'Check your internet. In an emergency, call 1962 now.')}</p><a className="btn danger" href="tel:1962">📞 1962</a></div>;
   if (!c) return <p className="doodle center" style={{ fontSize: 22 }}>…</p>;
 
   const route = ROUTES[c.routeId as RouteId];
@@ -46,7 +47,7 @@ export default function CasePage() {
   const esc = c.escalation;
   const steps = [
     { done: true, now: false, icon: '📤', text: t('केस डॉक्टरों को भेजा', 'Case sent to vets'), sub: new Date(c.createdAt).toLocaleTimeString() },
-    { done: !!c.vet, now: !c.vet, icon: '👀', text: c.vet ? t(`डॉ. ${c.vet.name} ने देखा`, `Dr. ${c.vet.name} has seen it`) : esc.stage === 'call1962' ? t('कोई डॉक्टर नहीं मिला: 1962 पर कॉल करें', 'No vet yet: call 1962') : esc.stage === 'wider' ? t('और डॉक्टरों को भेजा…', 'Sent to more vets…') : t('डॉक्टर ढूँढ रहे हैं…', 'Finding a vet…'), sub: esc.firstResponseSec !== null ? `${t('जवाब में', 'in')} ${fmtSec(esc.firstResponseSec)}` : `⏱ ${fmtSec(esc.ageSec)}` },
+    { done: !!c.vet, now: !c.vet, icon: '👀', text: c.vet ? t(`डॉ. ${c.vet.name} ने देखा`, `Dr. ${c.vet.name} has seen it`) : esc.stage === 'call1962' ? t('कोई डॉक्टर नहीं मिला: 1962 पर कॉल करें', 'No vet yet: call 1962') : esc.stage === 'wider' ? t('डॉक्टरों को फिर से अलार्म भेजा…', 'Ringing the vets again…') : t('डॉक्टर ढूँढ रहे हैं…', 'Finding a vet…'), sub: esc.firstResponseSec !== null ? `${t('जवाब में', 'in')} ${fmtSec(esc.firstResponseSec)}` : `⏱ ${fmtSec(esc.ageSec)}` },
     { done: c.status === 'replied' || c.status === 'closed', now: !!c.vet && c.status !== 'replied', icon: '💬', text: t('डॉक्टर का जवाब', "Vet's reply"), sub: esc.replySec !== null ? `${t('कुल', 'total')} ${fmtSec(esc.replySec)}` : '' },
     { done: !!c.followUp, now: c.status === 'replied' && !c.followUp, icon: '❤️', text: t('2 घंटे बाद हाल-चाल', 'Check-in after 2 hours'), sub: c.followUp ? (c.followUp.better ? t('बेहतर ✓', 'Better ✓') : t('बेहतर नहीं: फिर से डॉक्टर', 'Not better: back to vet')) : '' },
   ];
@@ -101,7 +102,7 @@ export default function CasePage() {
             </div>
             <p style={{ fontSize: 20, marginTop: 8 }}>{text}</p>
             {m.translatedHi && lang === 'hi' && <p className="faint">({m.text})</p>}
-            <Suno lang={speechLang} text={`${c.vet ? `${t('डॉक्टर', 'Doctor')} ${c.vet.name}: ` : ''}${text}`} label={t('डॉक्टर की बात सुनो', "Hear the vet's message")} />
+            <Suno lang={detectScript(text) === 'latin' ? 'en' : speechLang} text={`${c.vet ? `Doctor ${c.vet.name}: ` : ''}${text}`} label={t('डॉक्टर की बात सुनो', "Hear the vet's message")} />
           </div>
         );
       })}

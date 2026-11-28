@@ -8,6 +8,7 @@ import { startRoute, handle, currentStep, confirmText, unclearText, caseSummary,
 import type { RouteId } from '../../shared/nlp/intent';
 import type { SceneCue } from '../../shared/routes/types';
 import { countFromSpeech } from '../../shared/nlp/parse';
+import { detectScript } from '../../shared/nlp/normalize';
 import { Barn3D } from '../components/Barn3D';
 import { Confetti } from '../components/Doodles';
 import { Suno } from '../components/Suno';
@@ -102,7 +103,12 @@ export default function RoutePlayer() {
           spokenReply.current = true;
           const vetMsg = [...c.messages].reverse().find((m) => m.from === 'vet');
           const who = c.vet ? `${t('डॉक्टर', 'Dr.')} ${c.vet.name}` : t('डॉक्टर', 'The vet');
-          if (vetMsg) speak(`${who} ${t('का संदेश', 'says')}: ${lang === 'hi' && vetMsg.translatedHi ? vetMsg.translatedHi : vetMsg.text}`, speechLang);
+          if (vetMsg) {
+            const body = lang === 'hi' && vetMsg.translatedHi ? vetMsg.translatedHi : vetMsg.text;
+            // Untranslated English from the vet is read with the English voice, not garbled by the Hindi one.
+            const voice = detectScript(body) === 'latin' ? 'en' : speechLang;
+            speak(`${who} ${t('का संदेश', 'says')}`, speechLang).then(() => speak(body, voice));
+          }
         }
       }).catch(() => undefined);
     }, 4000);
@@ -296,7 +302,7 @@ export default function RoutePlayer() {
     if (caseView.status === 'replied') return t('डॉक्टर का जवाब आ गया!', 'The vet has replied!');
     if (caseView.vet) return t(`डॉ. ${caseView.vet.name} ने देखा ✓, लिख रहे हैं…`, `Dr. ${caseView.vet.name} has seen it ✓, writing…`);
     if (esc?.stage === 'call1962') return t('अभी कोई डॉक्टर नहीं मिला। 1962 पर कॉल कीजिए।', 'No vet yet. Please call 1962 now.');
-    if (esc?.stage === 'wider') return t('और डॉक्टरों को भेजा…', 'Sent to more vets…');
+    if (esc?.stage === 'wider') return t('डॉक्टरों को फिर से अलार्म भेजा…', 'Ringing the vets again…');
     return t('सभी ड्यूटी वाले डॉक्टरों को भेजा…', 'Alerting all on-duty vets…');
   }, [caseView, esc, t]);
 

@@ -30,7 +30,7 @@ docker compose up
 Open http://localhost:8787. **No keys needed.**
 
 - **Farmer app:** `/`
-- **Vet portal:** `/vet` (demo vets included)
+- **Vet portal:** `/vet` (demo vets use the access code `demo`; newly registered vets get their own code once; set `DISABLE_DEMO_VETS=1` in production)
 - **Bharosa Check:** `/bharosa`
 
 Without Docker (Node 20+):

@@ -82,7 +82,7 @@ button { font: inherit; color: inherit; }
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
   display: grid; grid-template-columns: repeat(5, 1fr);
   background: var(--paper); border-top: var(--line);
-  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  padding: 6px max(6px, calc((100vw - 720px) / 2)) calc(6px + env(safe-area-inset-bottom));
 }
 .bottom-nav a {
   display: flex; flex-direction: column; align-items: center; gap: 0; text-decoration: none;
