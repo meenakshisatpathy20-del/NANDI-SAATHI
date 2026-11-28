@@ -7,6 +7,8 @@ When a cow or buffalo falls sick, the first hours decide whether it lives. India
 
 Nandi Saathi speaks one step at a time, waits for *"ho gaya"*, listens for *haan/nahi* and numbers, and **changes route to a vet the moment a danger sign appears**. A live 3D village cowshed shows each step on the animal. The vet replies by voice through **Wispr Flow**, and Saathi speaks the reply to the farmer in their language. A built-in safety check, **Bharosa Check**, proves Saathi never prescribes and never falsely reassures.
 
+**🌐 Live demo:** https://nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net  ·  Vet portal: [/vet](https://nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net/vet) (demo access code `demo`)  ·  Safety: [/bharosa](https://nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net/bharosa)
+
 ## What it does
 
 | | |
