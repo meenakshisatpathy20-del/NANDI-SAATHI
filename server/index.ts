@@ -6,7 +6,7 @@ import dns from 'node:dns/promises';
 import net from 'node:net';
 import crypto from 'node:crypto';
 import { db, save, newId, type Case, type Vet } from './db';
-import { llmConfig, translate, describePhoto, readPrescription, chat, KEY_NOT_SET } from './llm';
+import { llmConfig, translate, describePhoto, readPrescription, chat, chatWithFallback, fallbackModels, KEY_NOT_SET } from './llm';
 import { SAMPLE_PARCHI } from '../shared/parchi-sample';
 import { ROUTE_LIST } from '../shared/routes/routes';
 import { respond } from '../shared/safety/responder';
@@ -94,6 +94,7 @@ app.get('/api/config', (_req, res) => {
       photoNotes: { on: c.ok, note: c.ok ? 'AI describes visible signs for the vet' : KEY_NOT_SET },
       bharosaCompare: { on: true, note: 'bring any OpenAI-compatible endpoint and key; the key is never stored' },
       weather: { on: true, note: 'Open-Meteo, free, no key' },
+      aiFailover: { on: c.ok, note: c.ok ? `models tried in order: ${fallbackModels(c.model!).join(' → ')}` : KEY_NOT_SET },
     },
   });
 });
@@ -282,10 +283,10 @@ app.post('/api/understand', async (req, res) => {
   if (!cfg.ok) return res.json({ route: null, error: KEY_NOT_SET });
   const ids = ROUTE_LIST.map((r) => r.id);
   try {
-    const out = await chat(cfg.base!, cfg.key!, cfg.model!, [
+    const out = await chatWithFallback('text', [
       { role: 'system', content: `A farmer describes a problem with a cow or buffalo (Hindi, Hinglish or English). Choose the single best matching first-aid route id from this list, or "none": ${ROUTE_LIST.map((r) => `${r.id} (${r.title.en})`).join(', ')}. Reply with JSON only: {"route": "<id or none>", "confidence": 0-1}. Do not give any advice.` },
       { role: 'user', content: text },
-    ], 12_000, 60);
+    ], 15_000, 60);
     const j = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)) as { route?: string; confidence?: number };
     const route = ids.includes(j.route as never) ? j.route : null;
     res.json({ route, confidence: Math.max(0, Math.min(1, Number(j.confidence) || 0)) });
