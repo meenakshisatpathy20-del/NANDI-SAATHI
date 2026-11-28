@@ -295,7 +295,7 @@ function buildTool(t: Tool): THREE.Object3D | null {
       return g;
     }
     case 'tape': {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 6, 40), mat('#ffd23f', { emissive: '#a07800', emissiveIntensity: 0.25 }));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.025, 6, 40), mat('#ff6fa5', { emissive: '#a07800', emissiveIntensity: 0.25 }));
       ring.rotation.y = Math.PI / 2;
       g.add(ring);
       return g;
@@ -358,12 +358,12 @@ function buildYard(scene: THREE.Scene) {
   scene.background = canvasTexture((g, w, h) => {
     const grd = g.createLinearGradient(0, 0, 0, h);
     grd.addColorStop(0, '#7fd3ff');
-    grd.addColorStop(0.55, '#ffe7b0');
-    grd.addColorStop(1, '#ffd08a');
+    grd.addColorStop(0.55, '#ffd9c7');
+    grd.addColorStop(1, '#ffc0a6');
     g.fillStyle = grd;
     g.fillRect(0, 0, w, h);
   }, 4, 256);
-  scene.fog = new THREE.Fog('#ffe3b0', 14, 34);
+  scene.fog = new THREE.Fog('#ffdccb', 14, 34);
 
   const ground = new THREE.Mesh(new THREE.CircleGeometry(30, 48), mat('#d9a066', { map: speckle('#d9a066', ['#b97a45', '#e8bd85', '#9c6a3c'], 900) }));
   ground.rotation.x = -Math.PI / 2;
@@ -383,7 +383,7 @@ function buildYard(scene: THREE.Scene) {
     p.castShadow = true;
     scene.add(p);
   }
-  const thatch = mat('#e3b75a', { map: speckle('#e3b75a', ['#b98a2f', '#f4d27e'], 1200) });
+  const thatch = mat('#c99560', { map: speckle('#c99560', ['#b98a2f', '#ddb07a'], 1200) });
   const roof = new THREE.Mesh(new THREE.ConeGeometry(4.4, 1.3, 4, 1), thatch);
   roof.position.set(0, 3.55, 0.4);
   roof.rotation.y = Math.PI / 4;
@@ -457,7 +457,7 @@ function buildYard(scene: THREE.Scene) {
   scene.add(tree);
 
   // Sun and doodle clouds.
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffd23f' }));
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 16), new THREE.MeshBasicMaterial({ color: '#ff6fa5' }));
   sun.position.set(9, 11, 14);
   scene.add(sun);
   const cloudM = new THREE.MeshBasicMaterial({ color: '#ffffff' });
@@ -546,7 +546,7 @@ export class Barn {
     // Glowing ring + arrow marker for the current spot.
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.025, 8, 32), new THREE.MeshBasicMaterial({ color: '#ff7a1a', transparent: true, opacity: 0.95, depthTest: false }));
     ring.renderOrder = 9;
-    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: 0.75, depthTest: false }));
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.09, 16, 12), new THREE.MeshBasicMaterial({ color: '#ff6fa5', transparent: true, opacity: 0.75, depthTest: false }));
     glow.renderOrder = 9;
     this.marker.add(ring, glow);
     this.marker.visible = false;

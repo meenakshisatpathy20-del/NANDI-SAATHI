@@ -13,7 +13,7 @@ export function DoodleBg() {
             return <line key={i} x1={50 + Math.cos(a) * 30} y1={50 + Math.sin(a) * 30} x2={50 + Math.cos(a) * 44} y2={50 + Math.sin(a) * 44} />;
           })}
         </g>
-        <circle cx="50" cy="50" r="22" fill="#FFC83D" stroke="#161210" strokeWidth="2.5" />
+        <circle cx="50" cy="50" r="22" fill="#FF8C69" stroke="#161210" strokeWidth="2.5" />
         <circle cx="43" cy="47" r="2.2" fill="#161210" />
         <circle cx="57" cy="47" r="2.2" fill="#161210" />
         <path d="M42 56 Q50 63 58 56" fill="none" stroke="#161210" strokeWidth="2.5" strokeLinecap="round" />
@@ -80,7 +80,7 @@ export function CowFace({ colour = '#f4efe6', species = 'cow', size = 90, mood =
 }
 
 export function Confetti() {
-  const colours = ['#FFC83D', '#FF8A1F', '#2FB36B', '#47B8F5', '#FF6FA5'];
+  const colours = ['#FF8C69', '#FF8A1F', '#2FB36B', '#47B8F5', '#FF6FA5'];
   return (
     <div className="confetti" aria-hidden>
       {Array.from({ length: 40 }).map((_, i) => (

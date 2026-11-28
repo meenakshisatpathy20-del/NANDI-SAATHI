@@ -1,11 +1,11 @@
 /* Nandi Saathi: warm, bright, rural doodle style. Black ink for every word. */
 :root {
-  --cream: #fff6e5;
+  --cream: #fff4ef;
   --paper: #fffdf7;
   --ink: #161210;
   --ink-2: #4a3f36;
   --ink-3: #7a6a5c;
-  --turmeric: #ffc83d;
+  --turmeric: #ffb59a;
   --marigold: #ff8a1f;
   --leaf: #2fb36b;
   --leaf-soft: #d9f5e3;
@@ -18,7 +18,7 @@
   --danger: #e5233b;
   --danger-soft: #ffe0e3;
   --warn: #ff9f1a;
-  --warn-soft: #fff0d6;
+  --warn-soft: #ffe3d8;
   --ok: #1f9d55;
   --line: 2.5px solid var(--ink);
   --shadow: 4px 4px 0 var(--ink);
@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; }
 .topbar {
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; gap: 10px;
-  padding: 10px 16px; background: var(--turmeric); border-bottom: var(--line);
+  padding: 10px 16px; background: #ff8c69; border-bottom: var(--line);
 }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-head); font-weight: 800; font-size: 22px; }
 .brand img { width: 40px; height: 40px; animation: nod 3.2s ease-in-out infinite; transform-origin: 50% 80%; }
@@ -98,7 +98,7 @@ button { font: inherit; color: inherit; }
   padding: 18px; position: relative;
 }
 .card + .card { margin-top: 16px; }
-.card.sun { background: #fff3c4; }
+.card.sun { background: #ffe4d6; }
 .card.leaf { background: var(--leaf-soft); }
 .card.sky { background: var(--sky-soft); }
 .card.pink { background: var(--pink-soft); }
@@ -156,7 +156,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700;
 .mic-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
 .mic {
   position: relative; width: 168px; height: 168px; border-radius: 50%; border: 4px solid var(--ink);
-  background: radial-gradient(circle at 35% 30%, #ffd98a, var(--marigold)); box-shadow: var(--shadow-lg);
+  background: radial-gradient(circle at 35% 30%, #ffc1a8, var(--marigold)); box-shadow: var(--shadow-lg);
   display: grid; place-items: center; cursor: pointer; font-size: 64px;
   animation: bob 2.6s ease-in-out infinite;
 }
@@ -197,12 +197,12 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700;
 
 .heat { display: flex; gap: 12px; align-items: center; }
 .heat .thermo { font-size: 40px; }
-.heat.severe { background: #ffd2c2; } .heat.moderate { background: #ffe8c2; } .heat.mild { background: #fff3c4; } .heat.none { background: var(--leaf-soft); }
+.heat.severe { background: #ffc9c9; } .heat.moderate { background: #ffdcc9; } .heat.mild { background: #ffe4d6; } .heat.none { background: var(--leaf-soft); }
 
 /* ---------- route player ---------- */
 .player { display: grid; gap: 14px; grid-template-columns: 1fr; }
 @media (min-width: 900px) { .player { grid-template-columns: 1.15fr 1fr; align-items: start; } .player .stage { position: sticky; top: 76px; } }
-.stage { position: relative; height: min(52vh, 460px); border: var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: #ffe7b0; }
+.stage { position: relative; height: min(52vh, 460px); border: var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); background: #ffd9c7; }
 .stage canvas { display: block; }
 .stage .stage-tag { position: absolute; left: 10px; top: 10px; z-index: 2; }
 .stage .stage-actions { position: absolute; right: 10px; top: 10px; z-index: 2; display: flex; gap: 8px; }
