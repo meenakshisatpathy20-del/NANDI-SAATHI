@@ -1,24 +1,28 @@
-/* Nandi Saathi: warm, bright, rural doodle style. Black ink for every word. */
+/* Nandi Saathi: bright folk-art style (Madhubani colours, Warli doodles). Black ink for every word. */
 :root {
-  --cream: #fff4ef;
-  --paper: #fffdf7;
+  /* Folk palette (Madhubani / Warli): bright, abstract, rural. No yellow. */
+  --cream: #fff3ea;      /* clay-white wall */
+  --paper: #fffbf7;
   --ink: #161210;
   --ink-2: #4a3f36;
   --ink-3: #7a6a5c;
-  --turmeric: #ffb59a;
-  --marigold: #ff8a1f;
-  --leaf: #2fb36b;
-  --leaf-soft: #d9f5e3;
-  --sky: #47b8f5;
-  --sky-soft: #dff2ff;
-  --pink: #ff6fa5;
-  --pink-soft: #ffe1ec;
-  --terracotta: #e2603a;
-  --mud: #d9a066;
+  --turmeric: #8fe3d6;   /* highlight: light peacock */
+  --marigold: #f2613f;   /* primary: kumkum red-orange */
+  --leaf: #23b574;       /* parrot green */
+  --leaf-soft: #d5f5e6;
+  --sky: #7c8cff;        /* bright indigo */
+  --sky-soft: #e4e7ff;
+  --indigo: #3b3fb6;     /* deep indigo for the top band */
+  --peacock: #0fa9a0;    /* peacock teal */
+  --peacock-soft: #d3f4f0;
+  --pink: #ff4f9a;       /* magenta */
+  --pink-soft: #ffe0ef;
+  --terracotta: #d9532f;
+  --mud: #c98a5c;
   --danger: #e5233b;
   --danger-soft: #ffe0e3;
-  --warn: #ff9f1a;
-  --warn-soft: #ffe3d8;
+  --warn: #ff7a2e;
+  --warn-soft: #ffe6da;
   --ok: #1f9d55;
   --line: 2.5px solid var(--ink);
   --shadow: 4px 4px 0 var(--ink);
@@ -64,8 +68,12 @@ button { font: inherit; color: inherit; }
 .topbar {
   position: sticky; top: 0; z-index: 30;
   display: flex; align-items: center; gap: 10px;
-  padding: 10px 16px; background: #ff8c69; border-bottom: var(--line);
+  padding: 10px 16px 18px; background: var(--indigo); color: #fff; border-bottom: var(--line);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10'%3E%3Cpath d='M0 10 L7 2 L14 10 L21 2 L28 10' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='14' cy='3' r='1.6' fill='%23ff4f9a'/%3E%3C/svg%3E");
+  background-repeat: repeat-x; background-position: left bottom 3px;
 }
+.topbar .brand { color: #fff; }
+.topbar .brand img { background: #fff; border-radius: 12px; border: 2px solid var(--ink); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-head); font-weight: 800; font-size: 22px; }
 .brand img { width: 40px; height: 40px; animation: nod 3.2s ease-in-out infinite; transform-origin: 50% 80%; }
 .brand { min-width: 0; }
@@ -98,7 +106,7 @@ button { font: inherit; color: inherit; }
   padding: 18px; position: relative;
 }
 .card + .card { margin-top: 16px; }
-.card.sun { background: #ffe4d6; }
+.card.sun { background: var(--peacock-soft); }
 .card.leaf { background: var(--leaf-soft); }
 .card.sky { background: var(--sky-soft); }
 .card.pink { background: var(--pink-soft); }
@@ -156,7 +164,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700;
 .mic-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 8px 0 4px; }
 .mic {
   position: relative; width: 168px; height: 168px; border-radius: 50%; border: 4px solid var(--ink);
-  background: radial-gradient(circle at 35% 30%, #ffc1a8, var(--marigold)); box-shadow: var(--shadow-lg);
+  background: radial-gradient(circle at 35% 30%, #ffb199, var(--marigold)); box-shadow: var(--shadow-lg);
   display: grid; place-items: center; cursor: pointer; font-size: 64px;
   animation: bob 2.6s ease-in-out infinite;
 }
@@ -166,7 +174,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700;
 .mic.listening .ring { animation: ripple 1.6s ease-out infinite; }
 .mic.listening .ring:nth-child(2) { animation-delay: .5s; }
 .mic.listening .ring:nth-child(3) { animation-delay: 1s; }
-.mic.speaking { background: radial-gradient(circle at 35% 30%, #c3e9ff, var(--sky)); }
+.mic.speaking { background: radial-gradient(circle at 35% 30%, #c9ceff, var(--sky)); }
 .mic-label { font-family: var(--font-head); font-weight: 800; font-size: 24px; text-align: center; }
 .heard { font-family: var(--font-doodle); font-size: 20px; min-height: 1.5em; text-align: center; max-width: 520px; }
 .bars { display: flex; gap: 4px; height: 26px; align-items: flex-end; }
@@ -187,9 +195,9 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700;
 .tile:nth-child(2n) .emoji { animation-delay: .6s; }
 .tile .t-title { font-family: var(--font-head); font-weight: 800; font-size: 20px; line-height: 1.1; }
 .tile .t-sub { font-size: 14px; color: var(--ink-2); }
-.tile.em { background: #ffe2d2; }
+.tile.em { background: #ffe3dc; }
 .tile.em::after { content: 'SOS'; position: absolute; top: 8px; right: 8px; font-size: 11px; font-weight: 800; background: var(--danger); color: #fff; border: 2px solid var(--ink); border-radius: 8px; padding: 0 6px; }
-.tile.ck { background: var(--sky-soft); }
+.tile.ck { background: var(--peacock-soft); }
 
 .animals { display: flex; gap: 12px; overflow-x: auto; padding: 4px 4px 12px; scroll-snap-type: x mandatory; }
 .animal-card { flex: 0 0 auto; width: 150px; scroll-snap-align: start; text-decoration: none; text-align: center; }
@@ -197,7 +205,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700;
 
 .heat { display: flex; gap: 12px; align-items: center; }
 .heat .thermo { font-size: 40px; }
-.heat.severe { background: #ffc9c9; } .heat.moderate { background: #ffdcc9; } .heat.mild { background: #ffe4d6; } .heat.none { background: var(--leaf-soft); }
+.heat.severe { background: #ffc9c9; } .heat.moderate { background: #ffdccf; } .heat.mild { background: var(--peacock-soft); } .heat.none { background: var(--leaf-soft); }
 
 /* ---------- route player ---------- */
 .player { display: grid; gap: 14px; grid-template-columns: 1fr; }
@@ -284,7 +292,8 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700;
 .doodle-bg .cloud1 { top: 160px; left: -40px; width: 160px; animation: drift 26s linear infinite; }
 .doodle-bg .cloud2 { top: 420px; right: -60px; width: 130px; animation: drift 34s linear infinite reverse; }
 .doodle-bg .grass { bottom: 0; left: 0; width: 100%; height: 80px; }
-.doodle-bg .hoof { opacity: .14; width: 40px; }
+.doodle-bg .warli { opacity: .22; width: 64px; }
+.doodle-bg .dots { opacity: .35; width: 70px; animation: spin 60s linear infinite; }
 
 /* ---------- animations ---------- */
 @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
@@ -302,4 +311,11 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700;
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg) } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
+
+/* Folk accents: a dotted Madhubani border on hero cards */
+.card.sun, .mic-wrap { background-image: radial-gradient(circle, rgba(15,169,160,.25) 1.5px, transparent 1.6px); background-size: 14px 14px; }
+.chip-btn { color: var(--ink); }
+@media (max-width: 640px) {
+  .doodle-bg .sun { width: 96px; top: 96px; right: -34px; opacity: .55; }
 }

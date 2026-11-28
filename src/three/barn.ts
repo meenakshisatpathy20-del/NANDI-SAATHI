@@ -357,9 +357,9 @@ function buildYard(scene: THREE.Scene) {
   // Sky: warm morning gradient.
   scene.background = canvasTexture((g, w, h) => {
     const grd = g.createLinearGradient(0, 0, 0, h);
-    grd.addColorStop(0, '#7fd3ff');
-    grd.addColorStop(0.55, '#ffd9c7');
-    grd.addColorStop(1, '#ffc0a6');
+    grd.addColorStop(0, '#6fd6ff');
+    grd.addColorStop(0.55, '#ffe0ec');
+    grd.addColorStop(1, '#ffc6b2');
     g.fillStyle = grd;
     g.fillRect(0, 0, w, h);
   }, 4, 256);
@@ -394,9 +394,9 @@ function buildYard(scene: THREE.Scene) {
   // Mud back wall with a painted doodle border.
   const wall = new THREE.Mesh(
     new THREE.BoxGeometry(5.4, 1.6, 0.18),
-    mat('#d98b5f', {
+    mat('#b9542f', {
       map: canvasTexture((g, w, h) => {
-        g.fillStyle = '#d98b5f';
+        g.fillStyle = '#b9542f';
         g.fillRect(0, 0, w, h);
         g.fillStyle = '#fff4e0';
         for (let x = 10; x < w; x += 26) {
@@ -457,7 +457,7 @@ function buildYard(scene: THREE.Scene) {
   scene.add(tree);
 
   // Sun and doodle clouds.
-  const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 16), new THREE.MeshBasicMaterial({ color: '#ff6fa5' }));
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(1.2, 24, 16), new THREE.MeshBasicMaterial({ color: '#f2613f' }));
   sun.position.set(9, 11, 14);
   scene.add(sun);
   const cloudM = new THREE.MeshBasicMaterial({ color: '#ffffff' });
