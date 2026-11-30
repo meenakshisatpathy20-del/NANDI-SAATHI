@@ -31,7 +31,7 @@ export default function Onboarding() {
     setPrep('loading');
     await prepareLanguage(code, LANG_SOURCES);
     setPrep(langStatus(code).state === 'fallback' ? 'fallback' : 'ready');
-    speak('नंदी साथी में आपका स्वागत है।', code);
+    speak(localize(code, { hi: 'नंदी साथी में आपका स्वागत है।', en: 'Welcome to Nandi Saathi.' }), code);
   };
 
   const dictate = async (set: (v: string) => void) => {

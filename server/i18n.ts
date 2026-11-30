@@ -31,7 +31,7 @@ export function dict(lang: string): Record<string, string> {
   d = {};
   for (const f of [path.join(BUNDLED, `${lang}.json`), path.join(DATA_DIR, `i18n-${lang}.json`)]) {
     try {
-      for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')) as Record<string, string>)) if (validTranslation(k, v)) d[k] = v;
+      for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')) as Record<string, string>)) if (validTranslation(k, v, lang)) d[k] = v;
     } catch {
       /* not there yet */
     }
@@ -68,11 +68,24 @@ export function digitsOf(s: string): string {
  * A translation is only used when every number is unchanged and the name "Saathi" is kept
  * (in Tamil, "சாதி" — a look-alike of Saathi — means "caste").
  */
-export function validTranslation(src: string, tr: string): boolean {
+export function validTranslation(src: string, tr: string, lang?: string): boolean {
   if (digitsOf(tr) !== digitsOf(src)) return false;
   if (/saathi/i.test(src) && !/saathi/i.test(tr)) return false;
+  // Mostly in the language's own script (not romanised, not left in Hindi).
+  const re = lang ? SCRIPT[lang] : undefined;
+  if (re) {
+    const rest = tr.replace(/nandi saathi|saathi|wispr flow|whatsapp|pashu sakhi|°f|ml|kg|cm|ai|3d|vr|ok/gi, '');
+    const letters = [...rest].filter((c) => /\p{L}/u.test(c));
+    const own = letters.filter((c) => re.test(c)).length;
+    if (letters.length >= 4 && own / letters.length < 0.6) return false;
+  }
   return true;
 }
+
+const SCRIPT: Record<string, RegExp> = {
+  bn: /[ঀ-৿]/, mr: /[ऀ-ॿ]/, te: /[ఀ-౿]/, ta: /[஀-௿]/,
+  gu: /[઀-૿]/, kn: /[ಀ-೿]/, ml: /[ഀ-ൿ]/, or: /[଀-୿]/,
+};
 
 /** Cost guard: the shared key is only spent on a bounded amount of new text per day. */
 let budget = { day: '', chars: 0 };
@@ -94,7 +107,7 @@ async function translateBatch(lang: string, texts: string[]): Promise<void> {
   texts.forEach((src, i) => {
     const tr = typeof arr[i] === 'string' ? (arr[i] as string).trim() : '';
     // Safety: a translation that changes, drops or adds a number is rejected (Hindi is used instead).
-    if (tr && tr.length < src.length * 4 + 40 && validTranslation(src, tr)) d[src] = tr;
+    if (tr && tr.length < src.length * 4 + 40 && validTranslation(src, tr, lang)) d[src] = tr;
   });
   persist(lang);
 }

@@ -56,3 +56,10 @@ describe('translation safety: the name Saathi is kept', () => {
     expect(validTranslation('Hands on the animal, Saathi by your side', 'விலங்கு மீது கை வையுங்கள், Saathi உங்கள் பக்கத்தில்')).toBe(true);
   });
 });
+
+describe('translation safety: written in the language itself', () => {
+  it('rejects romanised or mixed-script output', () => {
+    expect(validTranslation('Welcome to Nandi Saathi.', 'नंदी साथी (Nandi Saathi)-ku ungalai anbodu varaverkirom.', 'ta')).toBe(false);
+    expect(validTranslation('Welcome to Nandi Saathi.', 'Nandi Saathi-க்கு உங்களை அன்புடன் வரவேற்கிறோம்.', 'ta')).toBe(true);
+  });
+});
