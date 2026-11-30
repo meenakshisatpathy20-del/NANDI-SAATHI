@@ -1,6 +1,7 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { isExtra, prepareLanguage, langStatus } from './lib/translate';
+import { isExtra, prepareLanguage, langStatus, loadLanguage, localize } from './lib/translate';
+import { speak } from './lib/speech';
 import { LANG_SOURCES } from './lib/langSources';
 import { LANGUAGES } from '../shared/i18n/lang';
 import { useStore } from './state/store';
@@ -30,6 +31,14 @@ export default function App() {
   useEffect(() => {
     if (isExtra(ui)) void prepareLanguage(ui, LANG_SOURCES);
   }, [ui]);
+  /** Change language and say so in the new language, in its own voice. */
+  const switchLang = (code: string) => {
+    update((d) => ({ ...d, profile: { ...d.profile, lang: code } }));
+    const line = { hi: 'अब से मैं आपकी भाषा में बोलूँगी।', en: 'From now on, I will speak in your language.' };
+    const say = () => speak(code === 'en' ? line.en : isExtra(code) ? localize(code, line) : line.hi, code);
+    if (isExtra(code)) void loadLanguage(code).then(say);
+    else void say();
+  };
   const fallback = !vetSide && isExtra(ui) && langStatus(ui).state === 'fallback';
   // While a language is being prepared for the first time, show that instead of flashing Hindi.
   // Never hold the farmer up for long: after 8 s the app shows (Hindi fills any gaps).
@@ -60,7 +69,7 @@ export default function App() {
           <>
             <label className="lang-pick" title="Language / भाषा">
               <span aria-hidden>🌐</span>
-              <select aria-label="Language / भाषा" value={data.profile.lang || 'hi'} onChange={(e) => update((d) => ({ ...d, profile: { ...d.profile, lang: e.target.value } }))}>
+              <select aria-label="Language / भाषा" value={data.profile.lang || 'hi'} onChange={(e) => switchLang(e.target.value)}>
                 {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
               </select>
             </label>
