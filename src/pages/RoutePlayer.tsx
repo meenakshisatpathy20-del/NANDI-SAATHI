@@ -31,7 +31,8 @@ export default function RoutePlayer() {
 
   const [rs, setRs] = useState<RouteState>(() => startRoute(routeId).state);
   const rsRef = useRef(rs);
-  const [phase, setPhase] = useState<'idle' | 'speaking' | 'listening' | 'counting' | 'paused'>('idle');
+  const [phase, setPhase] = useState<'idle' | 'speaking' | 'listening' | 'counting' | 'paused'>('speaking');
+  const phaseRef = useRef(phase);
   const [heard, setHeard] = useState('');
   const [confirm, setConfirm] = useState<number | null>(null);
   const [timer, setTimer] = useState<{ total: number; left: number } | null>(null);
@@ -230,8 +231,11 @@ export default function RoutePlayer() {
   }, [timer?.left]);
 
   // Hands-free: listen automatically after Saathi finishes a step.
+  // The phase is read from a ref: if it were a dependency, switching to "listening" would
+  // re-run this effect, whose cleanup aborts the microphone it just opened.
+  phaseRef.current = phase;
   useEffect(() => {
-    if (!handsFree || phase !== 'idle' || !step || rs.status === 'done' || step.expect === 'count') return;
+    if (!handsFree || phaseRef.current !== 'idle' || !step || rs.status === 'done' || step.expect === 'count') return;
     if (timer && timer.left > 0) return; // let the timed task run; tap "done" any time
     let cancelled = false;
     const ac = new AbortController();
@@ -252,7 +256,7 @@ export default function RoutePlayer() {
       ac.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [turn, phase === 'idle', handsFree, rs.status, timer?.left === 0]);
+  }, [turn, handsFree, rs.status, timer?.left === 0]);
 
   const startCount = async () => {
     if (!step || step.expect !== 'count') return;

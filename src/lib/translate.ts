@@ -60,10 +60,19 @@ function save(lang: string) {
   }, 300);
 }
 
+/** Mostly written in the language's own script (an older server could still send romanised text). */
+function ownScript(lang: string, s: string): boolean {
+  const re = SCRIPT[lang];
+  if (!re) return true;
+  const rest = s.replace(/nandi saathi|saathi|wispr flow|whatsapp|pashu sakhi|°f|ml|kg|cm|ai|3d|vr|ok/gi, '');
+  const letters = [...rest].filter((c) => /\p{L}/u.test(c));
+  return letters.length < 4 || letters.filter((c) => re.test(c)).length / letters.length >= 0.6;
+}
+
 function merge(lang: string, map: Dict) {
   const d = getDict(lang);
   let changed = false;
-  for (const [k, v] of Object.entries(map)) if (d[k] !== v) {
+  for (const [k, v] of Object.entries(map)) if (d[k] !== v && ownScript(lang, v)) {
     d[k] = v;
     changed = true;
   }
