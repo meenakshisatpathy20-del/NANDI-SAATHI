@@ -22,7 +22,7 @@ const Settings = lazy(() => import('./pages/Settings'));
 const Parchi = lazy(() => import('./pages/Parchi'));
 
 export default function App() {
-  const { data } = useStore();
+  const { data, update } = useStore();
   const { t } = useT();
   const loc = useLocation();
   const vetSide = loc.pathname.startsWith('/vet');
@@ -58,6 +58,12 @@ export default function App() {
           <Link className="chip-btn" to="/">🧑‍🌾 Farmer app</Link>
         ) : (
           <>
+            <label className="lang-pick" title="Language / भाषा">
+              <span aria-hidden>🌐</span>
+              <select aria-label="Language / भाषा" value={data.profile.lang || 'hi'} onChange={(e) => update((d) => ({ ...d, profile: { ...d.profile, lang: e.target.value } }))}>
+                {LANGUAGES.map((l) => <option key={l.code} value={l.code}>{l.name}</option>)}
+              </select>
+            </label>
             <a className="chip-btn" href="tel:1962" style={{ background: 'var(--danger)', color: '#fff' }}>📞 1962</a>
             <Link className="chip-btn" to="/settings" aria-label="Settings">⚙️</Link>
           </>
