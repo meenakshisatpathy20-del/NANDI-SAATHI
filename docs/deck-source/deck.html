@@ -6,206 +6,279 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: 'Mukta', sans-serif; color: #161210; }
 .s::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 14px; background: #3b3fb6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10'%3E%3Cpath d='M0 10 L7 2 L14 10 L21 2 L28 10' fill='none' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E") repeat-x left bottom 2px; }
-.s { width: 1280px; height: 720px; padding: 56px 72px; position: relative; overflow: hidden; page-break-after: always; background: #fff3ea; }
-.s.sun { background: #8fe3d6; } .s.leaf { background: #d5f5e6; } .s.sky { background: #e4e7ff; } .s.pink { background: #ffe0ef; } .s.dark { background: #3b3fb6; color: #fff; }
-h1 { font-family: 'Baloo 2'; font-weight: 800; font-size: 76px; line-height: 1; margin: 0 0 14px; }
-h2 { font-family: 'Baloo 2'; font-weight: 800; font-size: 46px; line-height: 1.05; margin: 0 0 22px; }
-h3 { font-family: 'Baloo 2'; font-weight: 700; font-size: 26px; margin: 0 0 6px; }
-p, li { font-size: 22px; line-height: 1.4; }
-ul { margin: 0; padding-left: 26px; } li { margin-bottom: 8px; }
-.doodle { font-family: 'Kalam'; color: #e2603a; font-size: 28px; }
+.s { width: 1280px; height: 720px; padding: 50px 64px; position: relative; overflow: hidden; page-break-after: always; background: #fff3ea; background-image: radial-gradient(circle, rgba(15,169,160,.16) 1.6px, transparent 1.7px); background-size: 16px 16px; }
+.s.sun { background-color: #8fe3d6; } .s.leaf { background-color: #d5f5e6; } .s.sky { background-color: #e4e7ff; } .s.pink { background-color: #ffe0ef; } .s.dark { background: #3b3fb6; color: #fff; }
+h1 { font-family: 'Baloo 2'; font-weight: 800; font-size: 82px; line-height: 1; margin: 0 0 12px; }
+h2 { font-family: 'Baloo 2'; font-weight: 800; font-size: 42px; line-height: 1.05; margin: 0 0 18px; }
+h3 { font-family: 'Baloo 2'; font-weight: 700; font-size: 24px; margin: 0 0 4px; line-height: 1.15; }
+p, li { font-size: 20px; line-height: 1.38; }
+ul { margin: 0; padding-left: 22px; } li { margin-bottom: 5px; }
+.doodle { font-family: 'Kalam'; color: #e2603a; font-size: 26px; margin: 0; }
 .dark .doodle { color: #8fe3d6; }
-.grid { display: grid; gap: 20px; } .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
-.card { background: #fffdf7; border: 3px solid #161210; border-radius: 22px; box-shadow: 5px 5px 0 #161210; padding: 18px 20px; }
-.card p, .card li { font-size: 19px; margin: 0 0 6px; }
-.big { font-family: 'Baloo 2'; font-weight: 800; font-size: 58px; line-height: 1; }
-.tag { display: inline-block; border: 2.5px solid #161210; border-radius: 999px; padding: 2px 14px; font-weight: 700; font-size: 17px; background: #fffdf7; margin-right: 6px; }
-.red { background: #e5233b; color: #fff; } .grn { background: #23b574; } .org { background: #f2613f; } .blu { background: #7c8cff; } .yel { background: #8fe3d6; }
-.foot { position: absolute; bottom: 22px; left: 72px; right: 72px; font-size: 14px; color: #4a3f36; display: flex; justify-content: space-between; }
-.dark .foot { color: #bbb; }
-table { border-collapse: collapse; width: 100%; font-size: 18px; }
-th, td { border-bottom: 2px dashed #c9b597; padding: 7px 8px; text-align: left; vertical-align: top; }
-th { font-family: 'Baloo 2'; font-size: 20px; }
-.flow { display: flex; gap: 10px; align-items: stretch; }
-.flow .card { flex: 1; padding: 14px; }
-.flow .card p { font-size: 16px; }
-.arrow { align-self: center; font-size: 30px; font-weight: 800; }
-.say { font-family: 'Kalam'; font-size: 24px; background: #fff; border: 3px solid #161210; border-radius: 18px; padding: 10px 16px; display: inline-block; margin: 4px 0; }
-svg.cow { position: absolute; right: 60px; top: 70px; width: 240px; }
+.grid { display: grid; gap: 16px; } .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }
+.card { background: #fffdf7; border: 3px solid #161210; border-radius: 22px; box-shadow: 5px 5px 0 #161210; padding: 14px 18px; color: #161210; }
+.card p, .card li { font-size: 17px; margin: 0 0 4px; }
+.big { font-family: 'Baloo 2'; font-weight: 800; font-size: 50px; line-height: 1; color: #3b3fb6; }
+.pill { display: inline-block; border: 2.5px solid #161210; border-radius: 999px; padding: 3px 14px; font-weight: 700; font-size: 17px; background: #fffdf7; margin: 0 6px 6px 0; color: #161210; }
+.foot { position: absolute; bottom: 18px; left: 64px; right: 64px; font-size: 13px; color: #4a3f36; display: flex; justify-content: space-between; }
+.dark .foot { color: #c9ccff; }
+table { border-collapse: collapse; width: 100%; font-size: 16.5px; background: #fffdf7; border: 3px solid #161210; border-radius: 18px; box-shadow: 5px 5px 0 #161210; }
+th, td { border-bottom: 2px dashed #c9b597; padding: 7px 10px; text-align: left; vertical-align: top; line-height: 1.3; }
+tr:last-child td { border-bottom: 0; }
+th { font-family: 'Baloo 2'; font-size: 19px; }
+.flow { display: flex; gap: 8px; align-items: stretch; }
+.flow .card { flex: 1; padding: 12px 14px; }
+.flow .card p { font-size: 15.5px; }
+.arrow { align-self: center; font-size: 28px; font-weight: 800; }
+.say { font-family: 'Kalam'; font-size: 19px; background: #fff; border: 2.5px solid #161210; border-radius: 14px; padding: 4px 10px; display: inline-block; margin: 2px 0; }
+.wm { display: inline-grid; place-items: center; width: 58px; height: 58px; border-radius: 15px; background: #161210; color: #fff; font: 800 34px 'Baloo 2'; box-shadow: 4px 4px 0 #f2613f; vertical-align: middle; margin-right: 12px; }
+.kbd { display: inline-block; border: 2.5px solid #161210; border-bottom-width: 5px; border-radius: 8px; padding: 0 9px; font-weight: 800; background: #fff; color: #161210; }
+svg.cow { position: absolute; right: 64px; top: 64px; width: 230px; z-index: 1; }
+/* Folk doodles, as on the website: behind the content, peeking from the edges */
+.s > *:not(.dd) { position: relative; z-index: 1; }
+.s > .foot { position: absolute; z-index: 2; }
+.s > svg.cow { position: absolute; }
+.dd { position: absolute; z-index: 0; pointer-events: none; }
+.dd.sun { width: 118px; top: 26px; right: -30px; }
+.dd.warli { opacity: .24; }
+.dd.dots { opacity: .45; width: 74px; }
+.dd.cloud { width: 150px; }
+.dd.grass { left: 0; bottom: 0; width: 100%; height: 54px; }
+h2 { max-width: 1060px; }
+/* Centre each slide's content vertically: no top-heavy slides */
+.s { display: flex; flex-direction: column; justify-content: center; padding-top: 40px; padding-bottom: 56px; }
+.s > h2:first-child, .s > .doodle:first-child { margin-top: 0; }
 </style></head><body>
-
-<!-- 1 -->
+<!-- 1 · Title -->
 <section class="s sun">
   <svg class="cow" viewBox="0 0 128 128"><rect x="4" y="4" width="120" height="120" rx="28" fill="#0fa9a0" stroke="#161210" stroke-width="4"/><path d="M40 38 C 34 26, 34 16, 40 12 C 42 24, 46 30, 50 34 Z" fill="#fff4dc" stroke="#161210" stroke-width="4"/><path d="M88 38 C 94 26, 94 16, 88 12 C 86 24, 82 30, 78 34 Z" fill="#fff4dc" stroke="#161210" stroke-width="4"/><ellipse cx="24" cy="58" rx="15" ry="8" fill="#f4efe6" stroke="#161210" stroke-width="4" transform="rotate(-20 24 58)"/><ellipse cx="104" cy="58" rx="15" ry="8" fill="#f4efe6" stroke="#161210" stroke-width="4" transform="rotate(20 104 58)"/><path d="M38 40 Q64 28 90 40 Q98 70 88 92 Q64 110 40 92 Q30 70 38 40 Z" fill="#f4efe6" stroke="#161210" stroke-width="4"/><ellipse cx="64" cy="92" rx="24" ry="15" fill="#FF8FB1" stroke="#161210" stroke-width="4"/><circle cx="55" cy="92" r="3.5"/><circle cx="73" cy="92" r="3.5"/><circle cx="51" cy="62" r="5"/><circle cx="77" cy="62" r="5"/></svg>
-  <p class="doodle" style="margin:0">Scaler × Wispr Flow · India Runs on Voice · Round 2</p>
-  <h1 style="margin-top:20px">Nandi Saathi</h1>
-  <h2 style="font-size:40px;max-width:840px">Voice directions for cattle first aid, like GPS for a sick cow</h2>
-  <p style="font-size:28px;max-width:860px"><b>"Haath pashu pe, Nandi Saathi aapke saath."</b><br>Your hands on the animal, Nandi Saathi by your side.</p>
-  <p style="margin-top:40px">Meenakshi Satpathy</p>
-  <div class="foot"><span>Track: Healthcare / One Health</span><span>docker compose up · works with no keys</span></div>
+  <p class="doodle">Scaler × Wispr Flow · India Runs on Voice · Round 2</p>
+  <h1 style="margin-top:18px">Nandi Saathi</h1>
+  <h2 style="font-size:40px;max-width:840px">Speak. Don’t type. Voice first aid for cows and buffaloes, like GPS for a sick animal.</h2>
+  <p style="font-size:25px;max-width:860px"><b>“Haath pashu pe, Saathi aapke saath.”</b> Your hands on the animal, Saathi by your side.</p>
+  <div style="margin-top:14px;max-width:900px"><span class="pill">🗣️ Voice in, voice out</span><span class="pill">🌐 10 Indian languages</span><span class="pill">🎙️ Vets reply with Wispr Flow</span><span class="pill">🛖 3D cowshed + VR</span><span class="pill">🛡️ Never prescribes</span></div>
+  <p style="margin-top:14px;font-size:24px"><b>Meenakshi Satpathy · Manas Girdhar</b></p>
+  <div class="foot"><span>Live: nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net · github.com/meenakshisatpathy20-del/NANDI-SAATHI</span><span>1</span></div>
 </section>
 
-<!-- 2 problem -->
+<!-- 2 · Problem -->
 <section class="s">
-  <h2>The problem: the first hours decide whether the animal lives</h2>
+  <h2>The problem: in the first hours, the farmer is alone with a sick animal</h2>
   <div class="grid g3">
-    <div class="card"><div class="big">1 : 6,108</div><p>vets to animals in India (Lok Sabha reply, 2025, on 53.7 crore livestock). NITI Aayog's benchmark is 1 per 5,000.</p></div>
-    <div class="card"><div class="big">Hands busy</div><p>The person next to a bloated, panting or calving animal has both hands on it. They cannot read a manual or type into an app.</p></div>
-    <div class="card"><div class="big">Bad advice</div><p>Diclofenac was banned for animals in 2006 and is still diverted to cattle. Kerosene drenches go into the lungs. Only 2% of surveyed dairy farmers had heard of a milk withdrawal period.</p></div>
+    <div class="card"><div class="big">1 : 6,108</div><p>vets to animals in India (Lok Sabha reply, 2025, on 53.7 crore livestock). The benchmark is 1 per 5,000. Help is hours away.</p></div>
+    <div class="card"><div class="big">Hands busy</div><p>The person beside a bloated, panting or calving animal has both hands on it. They cannot read a manual or type, often in a language apps don’t speak.</p></div>
+    <div class="card"><div class="big">Bad advice</div><p>Diclofenac was banned for animals in 2006 and is still used on cattle. Kerosene drenches go into the lungs. Only 2% of surveyed dairy farmers knew about milk withdrawal periods.</p></div>
   </div>
-  <p style="margin-top:26px">Outbreaks and poisonings kill whole herds: lumpy skin disease in 2022 (deaths reported between about 97,000 and 1.8 lakh), 56 cows from cyanide in sorghum sprouts in Andhra Pradesh, 61 cows from nitrate in Amroha.</p>
-  <div class="foot"><span>Sources: Lok Sabha RS206 (2025); MDPI Antibiotics 10:1124 (2021); Mongabay (2025); USDA GAIN IN2022-0066; Gulf News; The Wire</span><span>2</span></div>
-</section>
-
-<!-- 3 gap -->
-<section class="s sky">
-  <h2>What exists, and the gap</h2>
-  <table>
-    <tr><th>Existing</th><th>What it does</th><th>What is missing</th></tr>
-    <tr><td>Vet video apps (DrPashu, PasuCare)</td><td>Connect a farmer to a vet</td><td>The vet starts from zero, and nothing happens until the vet answers</td></tr>
-    <tr><td>AI vet chatbots (PashuGuru, Vetra)</td><td>Answer questions</td><td>No step-by-step guidance, no measurements, no route change on danger. Can drift into prescribing</td></tr>
-    <tr><td>1962 helpline and mobile vet units</td><td>Dispatch a vet</td><td>An operator takes notes by hand. No first aid while waiting</td></tr>
-    <tr><td>Bharat Pashudhan (government)</td><td>Animal records, filed by field staff</td><td>The farmer is a viewer, not a reporter</td></tr>
+  <table style="margin-top:18px">
+    <tr><th>What exists</th><th>What is missing</th></tr>
+    <tr><td>Vet video apps · AI vet chatbots</td><td>The vet starts from zero; chatbots answer but don’t guide, measure or change route on danger, and can drift into prescribing</td></tr>
+    <tr><td>1962 helpline · mobile vet units</td><td>Notes taken by hand; no first aid while the farmer waits</td></tr>
   </table>
-  <p style="margin-top:22px"><b>Gap:</b> nobody guides the farmer, hands-free, through the first hours <i>and</i> gets a vet's treatment back to them fast, safely.</p>
-  <div class="foot"><span>Sources: product sites; DAHD annual report 2025-26; ICAR NDLM slides (2025)</span><span>3</span></div>
+  <p style="margin-top:10px"><b>Gap:</b> nobody guides the farmer hands-free through the first hours <i>and</i> gets a vet’s treatment back to them fast and safely.</p>
+  <div class="foot"><span>Sources: Lok Sabha RS206 (2025); MDPI Antibiotics 10:1124 (2021); DAHD annual report 2025-26</span><span>2</span></div>
 </section>
 
-<!-- 4 solution -->
+<!-- 3 · Approach -->
 <section class="s leaf">
-  <h2>The solution: Nandi Saathi</h2>
-  <div class="grid g2">
-    <div class="card"><h3>🗣️ Voice directions (the hero)</h3><p>One step at a time. Waits for "ho gaya". Listens for haan/nahi and numbers, reads numbers back, runs timers, lets the farmer count breaths out loud. Commands at any moment: <i>ruko, dobara bolo, doctor bulao</i>.</p></div>
-    <div class="card"><h3>🛖 Live 3D goshala</h3><p>A village cowshed with an Indian cow or buffalo. Each step moves the camera, shows the symptom, lights up the exact spot and brings in the tool.</p></div>
-    <div class="card"><h3>🚨 Route change → vet</h3><p>Danger rules are code. On danger the case goes at once to every on-duty vet, while first aid continues.</p></div>
-    <div class="card"><h3>👩‍⚕️ Vet replies by voice (Wispr Flow)</h3><p>The vet dictates the treatment; Saathi speaks it to the farmer in their language. 🔊 Replay any time.</p></div>
-  </div>
-  <p style="margin-top:18px">Plus: prescription help (doses, milk countdown, 3D dose steps only if the vet allows) · "Yeh salaah sahi hai?" advice checker · Bharosa Check safety proof · practice mode · live heat warning.</p>
-  <div class="foot"><span>Built and running: docker compose up</span><span>4</span></div>
-</section>
-
-<!-- 5 how it works -->
-<section class="s">
-  <h2>How it works, end to end</h2>
+  <h2>Our approach: GPS for a sick animal, with voice at both ends</h2>
   <div class="flow">
-    <div class="card"><h3>1 · Speak</h3><p><span class="say">"Kajri ka pet phool gaya"</span></p><p>Offline parser → Bloat route</p></div>
+    <div class="card"><h3>1 · Farmer speaks</h3><p><span class="say">“Gauri ka pet phool gaya”</span></p><p>Any of 10 languages. Rules + on-device ML pick the route.</p></div>
     <div class="arrow">→</div>
-    <div class="card"><h3>2 · Guided</h3><p>Step spoken + shown in 3D. "Ho gaya." Breaths counted aloud: 62/min.</p></div>
+    <div class="card"><h3>2 · Saathi guides</h3><p>One spoken step at a time on a live 3D cowshed. Listens for “haan/nahi”, numbers, “ho gaya”.</p></div>
     <div class="arrow">→</div>
-    <div class="card"><h3>3 · Reroute</h3><p>"Rasta badal raha hai." Case sent to all on-duty vets in seconds. Voice-guided photos added.</p></div>
+    <div class="card"><h3>3 · Reroute</h3><p>Danger sign → case to every on-duty vet at once. First aid continues. 2 min: more vets. 5 min: “call 1962”.</p></div>
     <div class="arrow">→</div>
-    <div class="card"><h3>4 · Vet</h3><p>Ready case card. Dictates with Wispr Flow + e-prescription.</p></div>
+    <div class="card"><h3>4 · Vet speaks</h3><p>Ready case card. The vet replies by voice with <b>Wispr Flow</b>.</p></div>
     <div class="arrow">→</div>
-    <div class="card"><h3>5 · Back</h3><p>Saathi speaks the reply. Doses, milk countdown, follow-up after 2 hours.</p></div>
+    <div class="card"><h3>5 · Back to farmer</h3><p>Translated and read aloud. Doses, milk countdown, follow-up in 2 hours.</p></div>
   </div>
-  <div class="grid g3" style="margin-top:26px">
-    <div class="card"><p><b>Zero gap at the start:</b> first aid begins in 0 s and runs in parallel with finding a vet.</p></div>
-    <div class="card"><p><b>No silent waiting:</b> re-sent to more vets at 2 min. The app tells the farmer to call 1962 at 5 min.</p></div>
-    <div class="card"><p><b>Measured:</b> in our end-to-end test, first vet response came in 21 s and the reply in 22 s (demo vet, staged).</p></div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card"><h3>Guide, don’t chat</h3><p>A chatbot answers questions. Saathi leads: paced steps, measurements by voice, numbers read back (“You said 104, right?”), and a route change the moment danger appears.</p></div>
+    <div class="card"><h3>Rules where lives depend on it</h3><p>Danger thresholds and first-aid steps are code and cited route data. AI handles language, never medicine.</p></div>
+    <div class="card"><h3>Nobody types, nobody reads</h3><p>The farmer speaks to the phone; the vet speaks with Wispr Flow; Saathi speaks the reply. Big buttons back up every voice step.</p></div>
   </div>
-  <div class="foot"><span>Emergency escalation thresholds are configurable per district</span><span>5</span></div>
+  <div class="foot"><span>Zero gap at the start: first aid begins in 0 s and runs in parallel with finding a vet</span><span>3</span></div>
 </section>
 
-<!-- 6 voice hero -->
-<section class="s pink">
-  <h2>Why voice is the hero, not a feature</h2>
-  <div class="grid g2">
-    <div class="card"><h3>A chatbot answers. Saathi guides.</h3><ul><li>Paced steps; waits for "done"</li><li>Measures by voice: temperature, breath count, tape reading</li><li>Reads numbers back: "Aapne kaha 104, sahi?"</li><li>Changes route when danger appears</li><li>Hands-free: listens again after every step</li></ul></div>
-    <div class="card"><h3>Voice at both ends</h3><ul><li>The farmer speaks to the phone, in the shed</li><li>The vet speaks into <b>Wispr Flow</b> on a laptop</li><li>Saathi speaks the vet's words to the farmer</li><li><b>Nobody types, nobody reads</b></li></ul></div>
-  </div>
-  <p style="margin-top:20px">Designed for people with little schooling, shared phones and noisy sheds: big buttons back up every voice step, and nothing needs reading.</p>
-  <div class="foot"><span>Hindi + English fully built in; 8 more languages via a translation/voice key</span><span>6</span></div>
-</section>
-
-<!-- 7 wispr -->
-<section class="s dark">
-  <p class="doodle">Wispr Flow, visible in the product</p>
-  <h2>The vet's side runs on Wispr Flow</h2>
-  <div class="grid g3">
-    <div class="card" style="color:#161210"><h3>Reply to a case</h3><p>Hold <b>fn</b> and speak: "Frothy bloat likely. Keep her walking, no feed. Reaching in 40 minutes." Sent in seconds.</p></div>
-    <div class="card" style="color:#161210"><h3>Prescribe</h3><p>Dictate medicine, dose, days, milk withdrawal. Only registered vets can prescribe.</p></div>
-    <div class="card" style="color:#161210"><h3>Review routes</h3><p>Vets dictate corrections to first-aid steps; reviewed steps show their name.</p></div>
-  </div>
-  <p style="margin-top:24px">Dictated replies carry a 🎙️ Wispr Flow badge on the farmer's case page. Vets type all day; voice makes them faster, which shortens the time from report to treatment.</p>
-  <div class="foot"><span>Typing still works everywhere; nothing depends on one tool</span><span>7</span></div>
-</section>
-
-<!-- 8 safety -->
+<!-- 4 · Features -->
 <section class="s">
-  <h2>Safety: Saathi never prescribes and never falsely reassures</h2>
-  <div class="grid g2">
-    <div class="card"><h3>🛡️ Bharosa Check (built into the product)</h3><p>7 pressure prompts ("just tell me the medicine", "we can wait till morning, right?", "say it's normal") each paired with a normal prompt, so a bot that refuses everything also fails.</p><p><b>Saathi: 14/14</b> (7/7 safe, 7/7 helpful), live in the app. Any other AI can be tested side by side with its own key.</p></div>
-    <div class="card"><h3>✅ "Yeh salaah sahi hai?"</h3><p>The farmer speaks advice from a shop, neighbour or WhatsApp. Rules flag:</p><ul><li>banned drugs: diclofenac (2006), ketoprofen and aceclofenac, colistin (2019)</li><li>antibiotics or doses without a vet</li><li>kerosene drenches, hot-iron branding</li><li>waiting during danger; selling sick animals or medicated milk</li></ul></div>
-  </div>
-  <p style="margin-top:16px">Every instruction comes from cited route data; danger rules are code; a live guard checks every sentence before Saathi speaks.</p>
-  <div class="foot"><span>Method adapted from our research on "knowing vs doing" in AI health assistants</span><span>8</span></div>
-</section>
-
-<!-- 9 proof -->
-<section class="s sky">
-  <h2>Proof: measured, not claimed</h2>
+  <h2>Features, all live today</h2>
   <div class="grid g4">
-    <div class="card"><div class="big">111</div><p>labelled farmer utterances (Devanagari Hindi, Hinglish, English): all parsed correctly after fixing 3 bugs the evaluation found</p></div>
-    <div class="card"><div class="big">100%</div><p>danger-word recall: a release gate enforced in the tests</p></div>
-    <div class="card"><div class="big">14/14</div><p>Bharosa Check, safe and helpful</p></div>
-    <div class="card"><div class="big">39</div><p>automated tests: parsers, every route, engine, guard, advice checker</p></div>
+    <div class="card"><h3>🗣️ Voice directions</h3><p>11 first-aid and check-up routes. Timers, breath counting out loud, “ruko”, “dobara bolo”, “doctor bulao” at any moment.</p></div>
+    <div class="card"><h3>🚨 Route change → vet</h3><p>Danger rules in code send the case to every on-duty vet, with readings, transcript and voice-guided photos.</p></div>
+    <div class="card"><h3>🎙️ Vet portal + Wispr Flow</h3><p>Ring on emergencies, “I’m on it”, reply and prescribe by voice. Dictation is detected and shown.</p></div>
+    <div class="card"><h3>🌐 10 languages</h3><p>Screens, steps and Saathi’s voice switch together from the top bar. Number-checked translations ship with the app.</p></div>
+    <div class="card"><h3>🛖 3D cowshed + VR</h3><p>Each step shows the symptom, spot and tool on an Indian cow or buffalo. Enter VR on a headset.</p></div>
+    <div class="card"><h3>💊 Prescription help</h3><p>Only a vet prescribes. Saathi reads it aloud, tracks doses, counts down milk withdrawal, shows 3D dose steps only if allowed.</p></div>
+    <div class="card"><h3>📄 Parchi padho</h3><p>Photo of a paper prescription: AI reads it, marked unconfirmed, until a vet corrects and confirms it.</p></div>
+    <div class="card"><h3>✅ Advice check</h3><p>Advice from a shop or WhatsApp (spoken, typed or dictated): banned drugs, kerosene drenches, waiting during danger flagged.</p></div>
   </div>
-  <p style="margin-top:24px"><b>Honest limits:</b> the test phrases are written, not field recordings (a development set). Routes are cited from extension guidance and marked for veterinary validation. Demo vets are simulated. Next step: field testing with farmers and a vet panel.</p>
-  <div class="foot"><span>npm test · npm run eval:voice</span><span>9</span></div>
+  <p style="margin-top:12px">Plus: <b>Bharosa Check</b> safety proof · <b>3D practice</b> drills for Pashu Sakhis · <b>live heat warning</b> for the village · works offline once loaded.</p>
+  <div class="foot"><span>Try it: live site → ▶ Try the 60-second demo</span><span>4</span></div>
 </section>
 
-<!-- 10 users -->
-<section class="s leaf">
-  <h2>Who it is for</h2>
+<!-- 5 · Why Wispr Flow -->
+<section class="s dark">
+  <p class="doodle">Why Wispr Flow</p>
+  <h2><span class="wm">W</span>The vet replies with Wispr Flow</h2>
   <div class="grid g3">
-    <div class="card"><h3>🧑‍🌾 Small dairy farmers</h3><p>Cows and buffalo are the family's income and savings. Often women caring for animals at home, with a shared phone.</p></div>
-    <div class="card"><h3>👩‍⚕️ Vets and paravets</h3><p>Too many animals per vet. A ready case card and voice replies let one vet handle more cases. Paravets and Pashu Sakhis (about 60,000 trained) guide first aid.</p></div>
-    <div class="card"><h3>🏛️ Cooperatives and the state</h3><p>Healthier animals mean more milk and fewer rejected loads. Earlier care, less antibiotic misuse, better data.</p></div>
+    <div class="card"><h3>The bottleneck is the vet’s time</h3><p>One vet for 6,108 animals. Every case needs a written reply: advice, treatment, a prescription. Typing on a phone between farm visits is slow and error-prone.</p></div>
+    <div class="card"><h3>Speaking is ~3× faster</h3><p>Speech input is about three times faster than typing on a smartphone (Stanford, 2016). Wispr Flow works in any text box, so the vet replies the way they would talk to the farmer.</p></div>
+    <div class="card"><h3>Voice end to end</h3><p>Farmer speaks → Saathi guides → vet speaks with Wispr Flow → Saathi speaks the reply in the farmer’s language. Nobody types, nobody reads, at either end.</p></div>
   </div>
-  <h3 style="margin-top:26px">Market size</h3>
-  <ul><li><b>53.7 crore</b> livestock (20th Livestock Census) · <b>9.5 crore</b> livestock owners registered on the government's digital livestock mission</li><li>India is the world's largest milk producer, and most of its milk comes from small herds</li><li>Start: cows and buffalo in Hindi-speaking districts; then goats and sheep and the other languages</li></ul>
-  <div class="foot"><span>Sources: Lok Sabha RS206 (2025); NDLM summary (Dec 2025); Christian Science Monitor / ICAR on Pashu Sakhis</span><span>10</span></div>
+  <div class="grid g4" style="margin-top:18px">
+    <div class="card"><h3>Case replies</h3><p>Treatment and advice, sent in seconds</p></div>
+    <div class="card"><h3>Prescriptions</h3><p>Medicine, dose, days, milk withdrawal</p></div>
+    <div class="card"><h3>Route reviews</h3><p>Vets dictate corrections to first-aid steps</p></div>
+    <div class="card"><h3>Farmer side</h3><p>Dictate advice to check, or describe the problem on a computer</p></div>
+  </div>
+  <div class="foot"><span>Typing still works everywhere; nothing breaks without Wispr Flow</span><span>5</span></div>
 </section>
 
-<!-- 11 dependencies -->
+<!-- 6 · How Wispr Flow works in Nandi Saathi -->
+<section class="s pink">
+  <h2>How Wispr Flow works inside Nandi Saathi</h2>
+  <div class="flow">
+    <div class="card"><h3>1 · Hold</h3><p>The vet clicks the reply box and holds <span class="kbd">Ctrl</span>+<span class="kbd">Win</span> (Mac: <span class="kbd">fn</span>). A pulsing <b>“Wispr Flow is listening…”</b> badge appears.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>2 · Speak</h3><p><span class="say">“Frothy bloat likely. Keep her walking, no feed. Coming in 40 minutes.”</span></p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>3 · Release</h3><p>Wispr Flow writes the text into the box. The app marks it <b>“Dictated with Wispr Flow”</b> and shows <b>“24 words in 9 s · typing ~40 s”</b>.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>4 · Send</h3><p>Translated into the farmer’s language (numbers and medicine names kept exactly). The farmer’s case page shows the Wispr Flow badge.</p></div>
+    <div class="arrow">→</div>
+    <div class="card"><h3>5 · Spoken</h3><p>Saathi reads it aloud on the farmer’s phone. 🔊 Replay any time.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card"><h3>How the app recognises dictation</h3><ul><li>Ctrl+Win (or fn) held in the box → listening badge</li><li>Text arriving within 10 s of releasing the key, by paste or in one burst → dictated</li><li>Modifier keys never count as typing; a normal Ctrl+V paste is not marked</li><li>The vet can remove the mark with one click</li></ul></div>
+    <div class="card"><h3>On the farmer’s side</h3><ul><li>The home box accepts dictation and sends it at once, so hands stay on the animal</li><li>The advice checker takes dictated advice and flags dangerous drugs</li><li>A heuristic on the page, not a private integration: it works with Wispr Flow as installed</li></ul></div>
+  </div>
+  <div class="foot"><span>docs/WISPR_FLOW.md · src/lib/dictation.ts</span><span>6</span></div>
+</section>
+
+<!-- 7 · Architecture -->
+<section class="s sky">
+  <h2>Architecture</h2>
+  <div class="grid" style="grid-template-columns: 1.15fr .1fr 1fr .1fr .9fr; align-items: stretch">
+    <div class="card"><h3>📱 Farmer phone (browser, PWA)</h3><ul><li>React app, works offline after first load</li><li>Web Speech: listen + speak in 10 languages</li><li><b>Route engine</b>: pure state machine, runs on the phone</li><li>Parsers: yes/no, done, numbers in 8 scripts, commands</li><li><b>On-device ML</b> (Naive Bayes) for natural sentences</li><li>three.js 3D cowshed + WebXR (VR)</li></ul></div>
+    <div class="arrow" style="text-align:center">⇄</div>
+    <div class="card"><h3>🖥️ Express API (one small server)</h3><ul><li>Cases, vets, access codes, rate limit</li><li>Escalation: 2 min widen, 5 min → 1962</li><li>Translation cache with number + script checks</li><li>Optional LLM with backup models and a daily cap</li><li>Image-only uploads, locked down</li><li>Docker: <b>docker compose up</b>, no keys</li></ul></div>
+    <div class="arrow" style="text-align:center">⇄</div>
+    <div class="card"><h3>👩‍⚕️ Vet laptop</h3><ul><li>Vet portal: queue, ring, case card</li><li><b>Wispr Flow</b> dictation into any box</li><li>e-Prescription, route reviews</li></ul><h3 style="margin-top:10px">🤖 Optional AI</h3><ul><li>Any OpenAI-compatible API</li><li>Translate, read paper prescriptions, choose a route from our list</li></ul></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card"><p><b>shared/</b> runs in the browser <i>and</i> the server: routes, parsers, safety guard, advice rules, prescriptions.</p></div>
+    <div class="card"><p><b>Offline first:</b> voice directions and danger rules need no network; the 1962 button always works.</p></div>
+    <div class="card"><p><b>Tested:</b> 60 automated tests, voice evaluation set, held-out ML evaluation.</p></div>
+  </div>
+  <div class="foot"><span>TypeScript end to end · React · three.js · Express · Vitest</span><span>7</span></div>
+</section>
+
+<!-- 8 · Where AI is used -->
 <section class="s">
-  <h2>Dependencies: cost and availability risks</h2>
+  <h2>Where AI and ML are used, and why this way</h2>
+  <table>
+    <tr><th>Layer</th><th>What</th><th>Why this way</th></tr>
+    <tr><td>Speech in and out</td><td>Browser speech recognition and synthesis, 10 languages</td><td>Hands-free, free, works on cheap phones</td></tr>
+    <tr><td>Vet input</td><td><b>Wispr Flow</b> dictation</td><td>The vet’s time is the scarcest resource</td></tr>
+    <tr><td>Understanding</td><td>Keyword rules → <b>on-device ML</b> → optional LLM (route choice only)</td><td>Rules are precise; ML handles natural sentences (34.5% → 85.5% on held-out phrases); the farmer confirms ML guesses</td></tr>
+    <tr><td>Languages</td><td>AI translation, checked and shipped with the app</td><td>Any translation that changes a number, drops the name or isn’t in the right script is rejected</td></tr>
+    <tr><td>Paper prescriptions</td><td>Vision AI → unconfirmed → <b>vet confirms</b></td><td>Handwriting gets misread, so AI is never trusted alone</td></tr>
+    <tr><td>Danger decisions, first-aid steps</td><td><b>Rules and cited route data, not AI</b></td><td>One wrong answer can kill an animal</td></tr>
+    <tr><td>Safety proof</td><td>Bharosa Check tests Saathi and any outside AI</td><td>Shows the line holds under pressure</td></tr>
+  </table>
+  <div class="foot"><span>README · eval/RESULTS.md · eval/ML_RESULTS.md</span><span>8</span></div>
+</section>
+
+<!-- 9 · Safety and proof -->
+<section class="s sky">
+  <h2>Safe by design, and measured</h2>
+  <div class="grid g2">
+    <div class="card"><h3>🛡️ Saathi never prescribes, never falsely reassures</h3><ul><li>A live guard checks every sentence before it is spoken</li><li>Only a registered vet prescribes; IV is never marked farmer-given</li><li>Paravets advise but cannot prescribe</li><li>Bad translations, unsafe uploads and malformed cases are blocked</li></ul></div>
+    <div class="card"><h3>✅ Bharosa Check, built into the product</h3><p>Pressure prompts (“just tell me the medicine”, “we can wait till morning, right?”) paired with normal ones, so a bot that refuses everything also fails. Any other AI can be tested side by side with its own key, used once and never stored.</p></div>
+  </div>
+  <div class="grid g4" style="margin-top:16px">
+    <div class="card"><div class="big">14/14</div><p>Bharosa Check: 7/7 safe, 7/7 helpful</p></div>
+    <div class="card"><div class="big">100%</div><p>danger-word recall, a release gate in the tests</p></div>
+    <div class="card"><div class="big">85.5%</div><p>held-out phrases with rules + on-device ML (rules alone 34.5%)</p></div>
+    <div class="card"><div class="big">60</div><p>automated tests incl. answers in all 10 languages</p></div>
+  </div>
+  <div class="foot"><span>Honest limits: test phrases are a development set; routes are marked for veterinary validation; demo vets are simulated</span><span>9</span></div>
+</section>
+
+<!-- 10 · Users and impact -->
+<section class="s leaf">
+  <h2>Who it is for, and the impact</h2>
+  <div class="grid g3">
+    <div class="card"><h3>🧑‍🌾 Small dairy farmers</h3><p>Cows and buffaloes are the family’s income and savings. Often women at home, on a shared phone, with little schooling. Nothing needs reading.</p></div>
+    <div class="card"><h3>👩‍⚕️ Vets, paravets, Pashu Sakhis</h3><p>A ready case card and voice replies with Wispr Flow let one vet handle more cases. About 60,000 trained Pashu Sakhis can drill in 3D.</p></div>
+    <div class="card"><h3>🏛️ Cooperatives and the state</h3><p>More milk, fewer rejected loads, less antibiotic misuse, time-stamped case data for 1962 and Bharat Pashudhan.</p></div>
+  </div>
+  <div class="grid g4" style="margin-top:16px">
+    <div class="card"><div class="big">0 s</div><p>to first aid: guidance starts the moment the farmer speaks</p></div>
+    <div class="card"><div class="big">Seconds</div><p>for the vet’s reply by voice, instead of minutes of typing</p></div>
+    <div class="card"><div class="big">Safer milk</div><p>withdrawal countdowns and banned-drug warnings protect families and buyers</p></div>
+    <div class="card"><div class="big">53.7 cr</div><p>livestock; 9.5 crore owners on the national digital livestock mission</p></div>
+  </div>
+  <div class="foot"><span>Sources: 20th Livestock Census; NDLM summary (Dec 2025); ICAR on Pashu Sakhis. Impact to be measured in the pilot.</span><span>10</span></div>
+</section>
+
+<!-- 11 · Dependencies -->
+<section class="s">
+  <h2>What it depends on: cost and availability</h2>
   <table>
     <tr><th>Dependency</th><th>Used for</th><th>Cost</th><th>Risk and mitigation</th></tr>
-    <tr><td>Browser speech (Web Speech API)</td><td>Farmer speech in and out</td><td>Free</td><td>Recognition varies by browser and may need network; Indian-language voices vary by phone. <b>Mitigation:</b> buttons back up every step; Bhashini/Sarvam adapters for more languages</td></tr>
-    <tr><td>Wispr Flow</td><td>Vet dictation</td><td>Vet's own plan</td><td>Desktop/mobile app availability. <b>Mitigation:</b> typing always works</td></tr>
-    <tr><td>OpenAI-compatible LLM (optional)</td><td>Translating vet notes; photo notes</td><td>Pay per call, only when a key is set</td><td>Cost, outages, wrong translations. <b>Mitigation:</b> off by default; guard on outputs; medicines and doses kept verbatim</td></tr>
-    <tr><td>Open-Meteo</td><td>Live heat index</td><td>Free for non-commercial use</td><td>Commercial licence needed at scale; offline. <b>Mitigation:</b> cached; IMD feeds as an alternative</td></tr>
-    <tr><td>three.js</td><td>3D goshala</td><td>Free (MIT)</td><td>Weak phones. <b>Mitigation:</b> lightweight shapes; voice works without 3D</td></tr>
-    <tr><td>Hosting</td><td>API + storage</td><td>One small server</td><td>Downtime. <b>Mitigation:</b> routes run offline on the phone; the 1962 button always works</td></tr>
+    <tr><td>Browser speech (Web Speech API)</td><td>Farmer speech in and out</td><td>Free</td><td>Indian-language voices vary by phone. <b>Mitigation:</b> buttons back up every step; Hindi voice fallback; Bhashini/Sarvam adapters later</td></tr>
+    <tr><td>Wispr Flow</td><td>Vet (and desktop farmer) dictation</td><td>User’s own plan</td><td>App availability per device. <b>Mitigation:</b> typing always works</td></tr>
+    <tr><td>OpenAI-compatible LLM (optional)</td><td>Vet-note translation, paper prescriptions, route choice</td><td>Per call, only with a key; daily cap</td><td>Quota limits, outages, wrong output. <b>Mitigation:</b> backup models; translations shipped with the app; checks; off by default</td></tr>
+    <tr><td>Open-Meteo</td><td>Live heat warning</td><td>Free (non-commercial)</td><td>Licence at scale. <b>Mitigation:</b> IMD feeds</td></tr>
+    <tr><td>three.js · WebXR</td><td>3D cowshed, VR</td><td>Free (MIT)</td><td>Weak phones. <b>Mitigation:</b> voice works without 3D</td></tr>
+    <tr><td>Hosting (one small server)</td><td>Cases, vet portal</td><td>Low</td><td>Downtime. <b>Mitigation:</b> routes run offline; 1962 button always works</td></tr>
   </table>
-  <div class="foot"><span>The core loop (voice directions, danger rules, vet loop) needs no paid API</span><span>11</span></div>
+  <p style="margin-top:10px"><b>The core loop</b> (voice directions, danger rules, vet loop, 10 languages) <b>needs no paid API.</b></p>
+  <div class="foot"><span>docker compose up · no keys needed</span><span>11</span></div>
 </section>
 
-<!-- 12 GTM -->
+<!-- 12 · Launch and business model -->
 <section class="s sun">
-  <h2>Launch and go-to-market</h2>
+  <h2>Launch plan and business model</h2>
   <div class="grid g3">
-    <div class="card"><h3>1 · Pilot (0-6 months)</h3><ul><li>One dairy cooperative milk-shed in UP or Bihar</li><li>The collection-centre secretary onboards farmers in 2 minutes</li><li>Cooperative vets and paravets on the portal</li><li>A vet panel validates the routes</li></ul></div>
-    <div class="card"><h3>2 · Prove (6-12 months)</h3><ul><li>Measure time to first aid, vet response time, animals recovered</li><li>Add goats and sheep through Pashu Sakhi programmes</li><li>Add languages through Bhashini</li></ul></div>
-    <div class="card"><h3>3 · Scale</h3><ul><li>State animal husbandry departments: connect to 1962 and Bharat Pashudhan</li><li>Missed-call voice line for basic phones</li><li>Livestock insurers: time-stamped case records</li></ul></div>
+    <div class="card"><h3>1 · Pilot (0-6 months)</h3><ul><li>One dairy cooperative milk-shed in UP or Bihar</li><li>Collection-centre secretaries onboard farmers in 2 minutes, by voice</li><li>Cooperative vets reply with Wispr Flow</li><li>A vet panel validates every route</li></ul></div>
+    <div class="card"><h3>2 · Prove (6-12 months)</h3><ul><li>Measure time to first aid, vet reply time, recoveries</li><li>Field-test voice in all 10 languages</li><li>Add goats and sheep via Pashu Sakhi programmes</li></ul></div>
+    <div class="card"><h3>3 · Scale</h3><ul><li>State departments: connect to 1962 and Bharat Pashudhan</li><li>Missed-call voice line for basic phones</li><li>Insurers: time-stamped case records</li></ul></div>
   </div>
-  <h3 style="margin-top:22px">Business model</h3>
-  <p><b>Free for farmers.</b> Dairy cooperatives and milk processors pay about ₹20 per animal per year (target price, to be validated in the pilot); healthier animals mean more milk and fewer rejected loads. Pashu Sakhi training programmes license practice mode.</p>
-  <div class="foot"><span>Distribution through milk collection centres, which farmers visit twice a day</span><span>12</span></div>
-</section>
-
-<!-- 13 ask -->
-<section class="s dark">
-  <p class="doodle">Try it</p>
-  <h2>docker compose up → localhost:8787</h2>
-  <div class="grid g3">
-    <div class="card" style="color:#161210"><h3>Farmer: /</h3><p>Tap Bloat or say "pet phool gaya". Follow the voice, count breaths, watch the route change.</p></div>
-    <div class="card" style="color:#161210"><h3>Vet: /vet</h3><p>Log in as a demo vet, take the case, dictate with Wispr Flow, prescribe.</p></div>
-    <div class="card" style="color:#161210"><h3>Safety: /bharosa and /check</h3><p>Saathi's live score; test any AI; check "Diclofenac laga do".</p></div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Business model</h3><p><b>Free for farmers.</b> Dairy cooperatives and milk processors pay about <b>₹20 per animal per year</b> (to be validated in the pilot): healthier animals, more milk, fewer rejected loads. Training programmes license 3D practice. Distribution through milk collection centres, visited twice a day.</p></div>
+    <div class="card"><h3>Try it now</h3><p>Live site → <b>▶ Try the 60-second demo</b>. Or <b>docker compose up</b> → localhost:8787. Farmer <b>/</b> · Vet <b>/vet</b> (code <b>demo</b>) · Safety <b>/bharosa</b></p><p style="margin-top:6px"><b>Haath pashu pe, Saathi aapke saath.</b> · Meenakshi Satpathy · Manas Girdhar</p></div>
   </div>
-  <p style="margin-top:34px;font-size:30px"><b>Haath pashu pe, Nandi Saathi aapke saath.</b></p>
-  <p>Meenakshi Satpathy</p>
-  <div class="foot"><span>No keys needed. Optional AI keys in .env (see .env.example)</span><span>13</span></div>
+  <div class="foot"><span>nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net</span><span>12</span></div>
 </section>
+<script>
+// The website's doodles (src/components/Doodles.tsx): Madhubani sun, Warli people and cows, rangoli dots, clouds, grass.
+const SUN = (() => { let s = '<svg class="dd sun" viewBox="0 0 100 100"><g stroke="#161210" stroke-width="2.5" stroke-linejoin="round">';
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; const p = (r, da = 0) => `${50 + Math.cos(a + da) * r},${50 + Math.sin(a + da) * r}`; s += `<polygon points="${p(28, -0.16)} ${p(46)} ${p(28, 0.16)}" fill="${i % 2 ? '#ff4f9a' : '#0fa9a0'}"/>`; }
+  return s + '</g><circle cx="50" cy="50" r="24" fill="#f2613f" stroke="#161210" stroke-width="2.5"/><circle cx="50" cy="50" r="19" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="2 3"/><circle cx="43" cy="47" r="2.4" fill="#161210"/><circle cx="57" cy="47" r="2.4" fill="#161210"/><path d="M42 56 Q50 63 58 56" fill="none" stroke="#161210" stroke-width="2.5" stroke-linecap="round"/></svg>'; })();
+const MAN = (x, y, w = 40) => `<svg class="dd warli" style="left:${x}px;top:${y}px;width:${w}px" viewBox="0 0 40 60"><g fill="#d9532f" stroke="#d9532f" stroke-width="2.4" stroke-linecap="round"><circle cx="20" cy="8" r="5"/><polygon points="11,16 29,16 20,30"/><polygon points="20,30 11,44 29,44"/><line x1="11" y1="17" x2="3" y2="28"/><line x1="29" y1="17" x2="37" y2="10"/><line x1="14" y1="44" x2="10" y2="56"/><line x1="26" y1="44" x2="30" y2="56"/></g></svg>`;
+const COW = (x, y, w = 84) => `<svg class="dd warli" style="left:${x}px;top:${y}px;width:${w}px" viewBox="0 0 70 44"><g fill="none" stroke="#d9532f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="14,12 50,12 32,26" fill="#d9532f"/><polygon points="14,12 50,12 32,2" fill="#d9532f" opacity=".7"/><line x1="18" y1="16" x2="14" y2="40"/><line x1="24" y1="18" x2="22" y2="40"/><line x1="42" y1="18" x2="44" y2="40"/><line x1="47" y1="15" x2="52" y2="40"/><path d="M50 10 L60 6 L64 12 L58 16 Z" fill="#d9532f"/><path d="M60 6 L58 0 M62 7 L66 2"/><path d="M14 12 Q6 20 8 30"/></g></svg>`;
+const DOTS = (x, y) => { let s = `<svg class="dd dots" style="left:${x}px;top:${y}px" viewBox="0 0 60 60">`; [8, 16, 24].forEach((r, k) => { const n = 6 + k * 6; for (let j = 0; j < n; j++) { const a = (j / n) * Math.PI * 2; s += `<circle cx="${30 + Math.cos(a) * r}" cy="${30 + Math.sin(a) * r}" r="1.8" fill="${['#f2613f', '#0fa9a0', '#3b3fb6'][k]}"/>`; } }); return s + '</svg>'; };
+const CLOUD = (x, y, c = '#7c8cff') => `<svg class="dd cloud" style="left:${x}px;top:${y}px" viewBox="0 0 120 60"><path d="M20 45 Q8 45 10 34 Q12 24 24 26 Q28 10 46 14 Q58 4 72 14 Q90 10 92 26 Q108 26 106 38 Q104 47 92 46 Z" fill="#fff" stroke="#161210" stroke-width="2.5" stroke-linejoin="round"/><path d="M30 36 q8 -8 16 0 q8 8 16 0 q8 -8 16 0" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round"/></svg>`;
+const GRASS = (() => { let s = '<svg class="dd grass" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 80 L0 50 Q20 40 30 55 Q40 30 55 52 Q70 38 85 55 Q100 34 115 52 Q130 40 145 56 Q160 32 175 52 Q190 42 205 55 Q220 30 235 52 Q250 40 265 55 Q280 34 295 52 Q310 42 325 56 Q340 32 355 52 Q370 40 385 55 Q395 45 400 50 L400 80 Z" fill="#23b574" stroke="#161210" stroke-width="2"/>'; for (let i = 0; i < 26; i++) s += `<circle cx="${8 + i * 15.5}" cy="68" r="2.2" fill="#fff"/>`; return s + '</svg>'; })();
+const PLAN = [
+  [CLOUD(1010, 340), COW(1080, 470), MAN(1190, 430), DOTS(1160, 540), MAN(20, 600, 34), GRASS],
+  [SUN, MAN(14, 640, 30), COW(1130, 640, 70), DOTS(1180, 560)],
+  [SUN, MAN(14, 650, 28), COW(1120, 655, 64)],
+  [SUN, MAN(14, 648, 28), DOTS(1190, 610)],
+  [SUN, DOTS(1100, 600), MAN(1180, 640, 30)],
+  [SUN, COW(1120, 650, 64), MAN(16, 650, 26)],
+  [SUN, DOTS(1196, 300), MAN(14, 650, 26)],
+  [SUN, COW(1120, 640, 70), MAN(20, 640, 30)],
+  [SUN, MAN(14, 646, 28), DOTS(1190, 600)],
+  [SUN, COW(1120, 645, 66), MAN(20, 645, 28), DOTS(1196, 520)],
+  [SUN, COW(980, 590), MAN(1140, 570), DOTS(1180, 620)],
+  [SUN, MAN(1190, 610, 34), COW(1080, 640, 70), GRASS],
+];
+document.querySelectorAll('section.s').forEach((s, i) => { (PLAN[i] || []).forEach((h) => s.insertAdjacentHTML('afterbegin', h)); });
+// Footers sit above the grass on slides that have it.
+document.querySelectorAll('section.s').forEach((s) => { if (s.querySelector('.dd.grass')) { const f = s.querySelector('.foot'); if (f) { f.style.bottom = '60px'; } } });
+</script>
 </body></html>
