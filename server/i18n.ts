@@ -29,9 +29,13 @@ export function dict(lang: string): Record<string, string> {
   let d = dicts.get(lang);
   if (d) return d;
   d = {};
-  for (const f of [path.join(BUNDLED, `${lang}.json`), path.join(DATA_DIR, `i18n-${lang}.json`)]) {
+  // The server's own cache first, then the reviewed translations shipped with the app, which win.
+  for (const f of [path.join(DATA_DIR, `i18n-${lang}.json`), path.join(BUNDLED, `${lang}.json`)]) {
     try {
-      for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')) as Record<string, string>)) if (validTranslation(k, v, lang)) d[k] = v;
+      for (const [k, raw] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')) as Record<string, string>)) {
+        const v = cleanTranslation(k, raw);
+        if (validTranslation(k, v, lang)) d[k] = v;
+      }
     } catch {
       /* not there yet */
     }
@@ -62,6 +66,15 @@ export function digitsOf(s: string): string {
     }
   }
   return (out.match(/\d+/g) ?? []).join(',');
+}
+
+/** Models sometimes wrap a whole translation in brackets or quotes: remove them when the source has none. */
+export function cleanTranslation(src: string, tr: string): string {
+  let t = tr.trim();
+  for (const [a, b] of [['(', ')'], ['"', '"'], ['“', '”']]) {
+    if (t.startsWith(a) && t.endsWith(b) && !src.trim().startsWith(a)) t = t.slice(1, -1).trim();
+  }
+  return t;
 }
 
 /**
@@ -105,7 +118,7 @@ async function translateBatch(lang: string, texts: string[]): Promise<void> {
   if (!Array.isArray(arr) || arr.length !== texts.length) throw new Error('translation came back with the wrong length');
   const d = dict(lang);
   texts.forEach((src, i) => {
-    const tr = typeof arr[i] === 'string' ? (arr[i] as string).trim() : '';
+    const tr = typeof arr[i] === 'string' ? cleanTranslation(src, arr[i] as string) : '';
     // Safety: a translation that changes, drops or adds a number is rejected (Hindi is used instead).
     if (tr && tr.length < src.length * 4 + 40 && validTranslation(src, tr, lang)) d[src] = tr;
   });

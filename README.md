@@ -118,7 +118,7 @@ All ten languages work end to end: हिन्दी, English, বাংলা,
 
 - **Hindi and English** are written by hand: every route, prompt and parser, fully offline.
 - **The other eight** get every screen and every first-aid step translated by the AI once, then cached on the server and the phone. **A translation that changes, drops or adds any number is rejected** (a dose, a temperature or 1962 must never change), and Hindi is used for that line instead. Picking a language prepares all routes before an emergency.
-- **Voice in every language:** the browser listens in that language (ta-IN, bn-IN, ...) and Saathi speaks in that language's voice; if the phone has no voice for it, Saathi speaks the Hindi line instead of going silent. Yes/no, "done", stop, repeat, call-the-vet and numbers in each script's own digits are understood offline.
+- **Voice in every language:** the browser listens in that language (ta-IN, bn-IN, ...) and Saathi speaks in that language's voice; if the phone has no voice for it, the server speaks it with a neural voice (Odia has no neural voice, so its text is converted letter by letter to Devanagari, which shares its layout, and read with Odia pronunciation). Yes/no, "done", stop, repeat, call-the-vet and numbers in each script's own digits are understood offline.
 - **Understanding problems and checking advice** in these languages uses the AI (route choice only, never advice); the vet's reply is translated into the farmer's language before Saathi speaks it.
 - Without a key and without a cached translation, the app shows a clear notice and speaks Hindi.
 

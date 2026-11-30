@@ -5,6 +5,7 @@
  */
 import { speechCode } from '../../shared/i18n/lang';
 import { isExtra, forSpeech } from './translate';
+import { odiaToDevanagari } from '../../shared/i18n/odia';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const SR: any = typeof window !== 'undefined' ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null;
@@ -139,6 +140,7 @@ export async function speak(text: string, lang: string, rate = 0.92): Promise<vo
   if (await playServer(text, lang, seq)) return;
   if (seq !== speakSeq) return;
   // Offline and no voice: say it with whatever voice exists (Hindi for Devanagari text).
+  if (lang === 'or') return speakNow(odiaToDevanagari(text), 'hi', rate); // Odia read by the Hindi voice
   return speakNow(/[ऀ-ॿ]/.test(text) ? text : hindi, 'hi', rate);
 }
 

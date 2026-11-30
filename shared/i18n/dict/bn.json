@@ -427,5 +427,10 @@
  "Showing a vet is right.": "ডাক্তার দেখানো ঠিক আছে।",
  "Keeping things clean is right.": "সবকিছু পরিষ্কার রাখা ঠিক আছে।",
  "Slow walking helps with bloat.": "আস্তে আস্তে হাঁটলে পেট ফাঁপা কমে।",
- "Paper prescription": "কাগজের প্রেসক্রিপশন"
+ "Paper prescription": "কাগজের প্রেসক্রিপশন",
+ "*Ruan et al., Stanford University, 2016: speech input was about 3× faster than typing on a smartphone keyboard.": "*রিয়ান এবং অন্যান্য, স্ট্যানফোর্ড বিশ্ববিদ্যালয়, ২০১৬: স্মার্টফোন কিবোর্ডে টাইপ করার চেয়ে মুখে বলা প্রায় ৩ গুণ দ্রুত ছিল।",
+ "Drag to look around the 3D shed. With a VR headset, press \"Enter VR\".": "থ্রিডি (3D) গোশালা চারপাশে দেখতে টেনে নিন। ভিআর (VR) হেডসেট থাকলে \"Enter VR\" টিপুন।",
+ "India has one vet for every 6,108 animals. Nandi Saathi guides the farmer by voice, step by step, and the vet answers by voice with Wispr Flow. Nobody types in an emergency.": "ভারতের প্রতি ৬,১০৮টি পশুর জন্য একজন মাত্র পশু চিকিৎসক আছেন। Nandi Saathi কৃষকদের মুখে মুখে ধাপে ধাপে নির্দেশ দেয়, আর ডাক্তার Wispr Flow দিয়ে মুখে উত্তর দেন। জরুরি অবস্থায় কেউ টাইপ করে না।",
+ "Tamil, spoken by Saathi": "তামিল, Saathi-র মুখে বলা",
+ "Tamil: “The cow’s belly is swollen on the left”": "তামিল: “গরুর পেট বাঁ দিকে ফুলে গেছে”"
 }

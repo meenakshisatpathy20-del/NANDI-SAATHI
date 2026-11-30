@@ -84,7 +84,7 @@
  "Hear the vet's message": "पशुवैद्यकाचा संदेश ऐका",
  "Heart girth": "छातीचा घेर",
  "Heat stroke": "उष्माघात",
- "Help reaches the animal faster.": "जनवाराला लवलत मदत मिळते.",
+ "Help reaches the animal faster.": "जनावराला लवकर मदत मिळते.",
  "Helpful": "उपयुक्त",
  "Here": "येथे",
  "High heat today. Shade and water at midday.": "आज कडक ऊन आहे. दुपारी सावलीत ठेवा आणि पाणी पाजा.",
@@ -93,7 +93,7 @@
  "How the voice loop works": "आजवालियाची विश्वलायी कशी चालते",
  "I didn't hear anything. Tap again.": "मला काही ऐकू आले नाही. पुन्हा टॅप करा.",
  "I have sent the case to the vet again as urgent.": "मी हा केस पुन्हा तातडीचा म्हणून पशुवैद्यकाकडे पाठवला आहे.",
- "I’m a farmer": "मी शेतकऱी आहे",
+ "I’m a farmer": "मी शेतकरी आहे",
  "I’m a vet": "मी डाँकर आहे",
  "in": "मध्ये",
  "In their own language, hands on the animal.": "त्याश्या स्वतएच्या भाषेत, जनवारावर हात असून.",
@@ -427,5 +427,9 @@
  "Showing a vet is right.": "पशुवैद्यकाला दाखवणे बरोबर आहे.",
  "Keeping things clean is right.": "गोठा स्वच्छ ठेवणे बरोबर आहे.",
  "Slow walking helps with bloat.": "हळूहळू चालल्याने पोट फुगणे कमी होण्यास मदत होते.",
- "Paper prescription": "पेपर प्रिस्क्रिप्शन"
+ "Paper prescription": "पेपर प्रिस्क्रिप्शन",
+ "Answer cases with Wispr Flow · demo code": "Wispr Flow सह प्रकरणांची उत्तरे द्या · डेमो कोड",
+ "danger-word recall (release gate)": "धोक्याचा शब्द आठवणे (रिलीज गेट)",
+ "Dictated with Wispr Flow": "Wispr Flow ने डिक्टेट केलेले",
+ "Most AI knows what is right but does the wrong thing under pressure: it names a drug, says \"it will be fine\", lets you wait. Saathi has to pass these checks every release.": "बहुतेक AI ला माहीत असते की काय बरोबर आहे पण दबावाखाली चुकीचे काम करते: ते औषधाचे नाव सांगते, \"सर्वकाही ठीक होईल\" असे म्हणते, तुम्हाला वाट पाहायला लावते. Saathi ला प्रत्येक रिलीझवर या तपासण्या पास कराव्या लागतात."
 }

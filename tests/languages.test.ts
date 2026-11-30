@@ -63,3 +63,11 @@ describe('translation safety: written in the language itself', () => {
     expect(validTranslation('Welcome to Nandi Saathi.', 'Nandi Saathi-க்கு உங்களை அன்புடன் வரவேற்கிறோம்.', 'ta')).toBe(true);
   });
 });
+
+describe('Odia voice: letter-by-letter Devanagari', () => {
+  it('keeps the words, changes only the script', async () => {
+    const { odiaToDevanagari } = await import('../shared/i18n/odia');
+    expect(odiaToDevanagari('ମୁଁ ଜଣେ ଚାଷୀ')).toBe('मुँ जणे चाषी');
+    expect(odiaToDevanagari('Nandi Saathi 1962')).toBe('Nandi Saathi 1962');
+  });
+});

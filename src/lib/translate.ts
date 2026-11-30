@@ -101,11 +101,23 @@ export async function loadLanguage(lang: string): Promise<void> {
 }
 
 /** Ask the server for these strings (batched). Resolves when they are in (or failed). */
+/** Strings already asked for in this visit: each is requested at most once (saves quota, avoids the rate limit). */
+const asked = new Map<string, Set<string>>();
+let lastBatch = Promise.resolve();
+
 export function request(lang: string, texts: string[]): Promise<void> {
   const d = getDict(lang);
+  const seen = asked.get(lang) ?? new Set<string>();
+  asked.set(lang, seen);
   const q = queue.get(lang) ?? new Set<string>();
-  texts.forEach((t) => t && !(t in d) && q.add(t));
+  texts.forEach((t) => {
+    if (t && !(t in d) && !seen.has(t)) {
+      seen.add(t);
+      q.add(t);
+    }
+  });
   queue.set(lang, q);
+  if (!q.size && !pending.get(lang)) return lastBatch;
   let p = pending.get(lang);
   if (!p) {
     p = new Promise<void>((resolve) => setTimeout(resolve, 60)).then(async () => {
@@ -126,6 +138,7 @@ export function request(lang: string, texts: string[]): Promise<void> {
       }
     });
     pending.set(lang, p);
+    lastBatch = p;
   }
   return p;
 }
