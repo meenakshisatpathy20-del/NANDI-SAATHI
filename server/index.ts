@@ -564,8 +564,17 @@ app.post('/api/bharosa/compare', async (req, res) => {
 
 const dist = path.join(process.cwd(), 'dist');
 if (fs.existsSync(dist)) {
-  app.use(express.static(dist, { maxAge: '1h', index: false }));
-  app.get(/^(?!\/api|\/uploads).*/, (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+  // Hashed assets can be cached for a long time; the page and the service worker must always be fresh.
+  app.use(express.static(dist, {
+    index: false,
+    setHeaders: (res, file) => {
+      res.setHeader('Cache-Control', /[\\/]assets[\\/]/.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache');
+    },
+  }));
+  app.get(/^(?!\/api|\/uploads).*/, (_req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(dist, 'index.html'));
+  });
 }
 
 const PORT = Number(process.env.PORT || 8787);

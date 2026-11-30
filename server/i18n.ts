@@ -31,7 +31,7 @@ export function dict(lang: string): Record<string, string> {
   d = {};
   for (const f of [path.join(BUNDLED, `${lang}.json`), path.join(DATA_DIR, `i18n-${lang}.json`)]) {
     try {
-      Object.assign(d, JSON.parse(fs.readFileSync(f, 'utf8')));
+      for (const [k, v] of Object.entries(JSON.parse(fs.readFileSync(f, 'utf8')) as Record<string, string>)) if (validTranslation(k, v)) d[k] = v;
     } catch {
       /* not there yet */
     }
@@ -64,6 +64,16 @@ export function digitsOf(s: string): string {
   return (out.match(/\d+/g) ?? []).join(',');
 }
 
+/**
+ * A translation is only used when every number is unchanged and the name "Saathi" is kept
+ * (in Tamil, "சாதி" — a look-alike of Saathi — means "caste").
+ */
+export function validTranslation(src: string, tr: string): boolean {
+  if (digitsOf(tr) !== digitsOf(src)) return false;
+  if (/saathi/i.test(src) && !/saathi/i.test(tr)) return false;
+  return true;
+}
+
 /** Cost guard: the shared key is only spent on a bounded amount of new text per day. */
 let budget = { day: '', chars: 0 };
 const DAILY_CHARS = Number(process.env.I18N_DAILY_CHARS || 400_000);
@@ -74,7 +84,7 @@ async function translateBatch(lang: string, texts: string[]): Promise<void> {
   const out = await chatWithFallback('text', [
     {
       role: 'system',
-      content: `You translate a voice app that guides Indian farmers through first aid for cows and buffaloes. Translate each string (written in English, or sometimes Hindi) into simple spoken ${NAMES[lang]} (in ${NAMES[lang]} script) that a farmer with little schooling understands. Rules: keep every number exactly as written in Western digits (0-9); keep medicine names, units (°F, ml, kg, cm), "1962" and the app name "Nandi Saathi" as they are; do not add, remove or soften any instruction or warning; keep emojis. Reply with JSON only: an array of strings, same length and order as the input.`,
+      content: `You translate a voice app that guides Indian farmers through first aid for cows and buffaloes. Translate each string (written in English, or sometimes Hindi) into simple spoken ${NAMES[lang]} (in ${NAMES[lang]} script) that a farmer with little schooling understands. Rules: keep every number exactly as written in Western digits (0-9); keep medicine names, units (°F, ml, kg, cm), "1962" and the names "Nandi Saathi" and "Saathi" exactly as written in Latin letters (never translate or transliterate them: in some languages a look-alike word means something else); do not add, remove or soften any instruction or warning; keep emojis. Reply with JSON only: an array of strings, same length and order as the input.`,
     },
     { role: 'user', content: JSON.stringify(texts) },
   ], 60_000, 8000);
@@ -84,7 +94,7 @@ async function translateBatch(lang: string, texts: string[]): Promise<void> {
   texts.forEach((src, i) => {
     const tr = typeof arr[i] === 'string' ? (arr[i] as string).trim() : '';
     // Safety: a translation that changes, drops or adds a number is rejected (Hindi is used instead).
-    if (tr && tr.length < src.length * 4 + 40 && digitsOf(tr) === digitsOf(src)) d[src] = tr;
+    if (tr && tr.length < src.length * 4 + 40 && validTranslation(src, tr)) d[src] = tr;
   });
   persist(lang);
 }

@@ -32,7 +32,8 @@ export type LangStatus = { state: 'idle' | 'loading' | 'ready' | 'fallback'; not
 const status = new Map<string, LangStatus>();
 export const langStatus = (lang: string): LangStatus => status.get(lang) ?? { state: 'idle' };
 
-const LS = (lang: string) => `nandi-saathi-i18n-${lang}`;
+// v2: earlier caches could hold a mistranslated app name; they are dropped.
+const LS = (lang: string) => `nandi-saathi-i18n2-${lang}`;
 
 function getDict(lang: string): Dict {
   let d = dicts.get(lang);

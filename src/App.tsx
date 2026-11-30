@@ -1,5 +1,5 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { isExtra, prepareLanguage, langStatus } from './lib/translate';
 import { LANG_SOURCES } from './lib/langSources';
 import { LANGUAGES } from '../shared/i18n/lang';
@@ -32,7 +32,14 @@ export default function App() {
   }, [ui]);
   const fallback = !vetSide && isExtra(ui) && langStatus(ui).state === 'fallback';
   // While a language is being prepared for the first time, show that instead of flashing Hindi.
-  const preparing = !vetSide && data.onboarded && isExtra(ui) && langStatus(ui).state === 'loading' && !(langStatus(ui).count ?? 0);
+  // Never hold the farmer up for long: after 8 s the app shows (Hindi fills any gaps).
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    setWaited(false);
+    const id = setTimeout(() => setWaited(true), 8000);
+    return () => clearTimeout(id);
+  }, [ui]);
+  const preparing = !waited && !vetSide && data.onboarded && isExtra(ui) && langStatus(ui).state === 'loading' && !(langStatus(ui).count ?? 0);
   const needsOnboarding = !data.onboarded && !vetSide && !loc.pathname.startsWith('/bharosa') && loc.pathname !== '/onboarding' && loc.pathname !== '/welcome';
 
   return (

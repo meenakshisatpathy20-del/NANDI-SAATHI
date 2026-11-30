@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseYesNo, parseDone, parseCommand, parseNumber, parseTemperatureF } from '../shared/nlp/parse';
-import { digitsOf } from '../server/i18n';
+import { digitsOf, validTranslation } from '../server/i18n';
 
 describe('answers in every listed language', () => {
   const cases: [string, string, string, string][] = [
@@ -47,5 +47,12 @@ describe('translation safety: numbers must not change', () => {
   it('a changed or dropped number is caught', () => {
     expect(digitsOf('Give 10 ml')).not.toBe(digitsOf('20 ml கொடுங்கள்'));
     expect(digitsOf('Call 1962 now')).not.toBe(digitsOf('இப்போதே அழைக்கவும்'));
+  });
+});
+
+describe('translation safety: the name Saathi is kept', () => {
+  it('rejects a translation that turns Saathi into a look-alike word', () => {
+    expect(validTranslation('Hands on the animal, Saathi by your side', 'விலங்கு மீது கை வையுங்கள், உங்கள் பக்கத்தில் சாதி')).toBe(false);
+    expect(validTranslation('Hands on the animal, Saathi by your side', 'விலங்கு மீது கை வையுங்கள், Saathi உங்கள் பக்கத்தில்')).toBe(true);
   });
 });

@@ -389,3 +389,4 @@ button.dictated { cursor: pointer; font-family: inherit; color: inherit; }
 .notice { border: var(--line); border-radius: 14px; padding: 10px 14px; background: var(--warn-soft); font-weight: 600; }
 details.more > summary { cursor: pointer; list-style: none; }
 details.more > summary::-webkit-details-marker { display: none; }
+.landing-hero { background: rgba(255, 243, 234, 0.94); border-radius: 22px; padding: 10px 14px; }
