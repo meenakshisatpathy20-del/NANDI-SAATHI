@@ -45,6 +45,7 @@ svg.cow { position: absolute; right: 64px; top: 64px; width: 230px; z-index: 1; 
 .dd.cloud { width: 150px; }
 .dd.grass { left: 0; bottom: 0; width: 100%; height: 54px; }
 h2 { max-width: 1060px; }
+.shot { padding: 10px; } .shot img { display: block; width: 100%; height: 220px; object-fit: cover; object-position: top; border: 2.5px solid #161210; border-radius: 12px; } .shot p { margin: 8px 4px 0; font-size: 16px; }
 /* Centre each slide's content vertically: no top-heavy slides */
 .s { display: flex; flex-direction: column; justify-content: center; padding-top: 40px; padding-bottom: 56px; }
 .s > h2:first-child, .s > .doodle:first-child { margin-top: 0; }
@@ -58,7 +59,7 @@ h2 { max-width: 1060px; }
   <p style="font-size:25px;max-width:860px"><b>“Haath pashu pe, Saathi aapke saath.”</b> Your hands on the animal, Saathi by your side.</p>
   <div style="margin-top:14px;max-width:900px"><span class="pill">🗣️ Voice in, voice out</span><span class="pill">🌐 10 Indian languages</span><span class="pill">🎙️ Vets reply with Wispr Flow</span><span class="pill">🛖 3D cowshed + VR</span><span class="pill">🛡️ Never prescribes</span></div>
   <p style="margin-top:14px;font-size:24px"><b>Meenakshi Satpathy · Manas Girdhar</b></p>
-  <div class="foot"><span>Live: nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net · github.com/meenakshisatpathy20-del/NANDI-SAATHI</span><span>1</span></div>
+  <p style="margin-top:6px;font-size:18px">🌐 <b>Live:</b> nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net<br>💻 <b>GitHub:</b> github.com/meenakshisatpathy20-del/NANDI-SAATHI</p>
 </section>
 
 <!-- 2 · Problem -->
@@ -75,7 +76,6 @@ h2 { max-width: 1060px; }
     <tr><td>1962 helpline · mobile vet units</td><td>Notes taken by hand; no first aid while the farmer waits</td></tr>
   </table>
   <p style="margin-top:10px"><b>Gap:</b> nobody guides the farmer hands-free through the first hours <i>and</i> gets a vet’s treatment back to them fast and safely.</p>
-  <div class="foot"><span>Sources: Lok Sabha RS206 (2025); MDPI Antibiotics 10:1124 (2021); DAHD annual report 2025-26</span><span>2</span></div>
 </section>
 
 <!-- 3 · Approach -->
@@ -97,7 +97,6 @@ h2 { max-width: 1060px; }
     <div class="card"><h3>Rules where lives depend on it</h3><p>Danger thresholds and first-aid steps are code and cited route data. AI handles language, never medicine.</p></div>
     <div class="card"><h3>Nobody types, nobody reads</h3><p>The farmer speaks to the phone; the vet speaks with Wispr Flow; Saathi speaks the reply. Big buttons back up every voice step.</p></div>
   </div>
-  <div class="foot"><span>Zero gap at the start: first aid begins in 0 s and runs in parallel with finding a vet</span><span>3</span></div>
 </section>
 
 <!-- 4 · Features -->
@@ -114,7 +113,6 @@ h2 { max-width: 1060px; }
     <div class="card"><h3>✅ Advice check</h3><p>Advice from a shop or WhatsApp (spoken, typed or dictated): banned drugs, kerosene drenches, waiting during danger flagged.</p></div>
   </div>
   <p style="margin-top:12px">Plus: <b>Bharosa Check</b> safety proof · <b>3D practice</b> drills for Pashu Sakhis · <b>live heat warning</b> for the village · works offline once loaded.</p>
-  <div class="foot"><span>Try it: live site → ▶ Try the 60-second demo</span><span>4</span></div>
 </section>
 
 <!-- 5 · Why Wispr Flow -->
@@ -132,7 +130,6 @@ h2 { max-width: 1060px; }
     <div class="card"><h3>Route reviews</h3><p>Vets dictate corrections to first-aid steps</p></div>
     <div class="card"><h3>Farmer side</h3><p>Dictate advice to check, or describe the problem on a computer</p></div>
   </div>
-  <div class="foot"><span>Typing still works everywhere; nothing breaks without Wispr Flow</span><span>5</span></div>
 </section>
 
 <!-- 6 · How Wispr Flow works in Nandi Saathi -->
@@ -153,7 +150,6 @@ h2 { max-width: 1060px; }
     <div class="card"><h3>How the app recognises dictation</h3><ul><li>Ctrl+Win (or fn) held in the box → listening badge</li><li>Text arriving within 10 s of releasing the key, by paste or in one burst → dictated</li><li>Modifier keys never count as typing; a normal Ctrl+V paste is not marked</li><li>The vet can remove the mark with one click</li></ul></div>
     <div class="card"><h3>On the farmer’s side</h3><ul><li>The home box accepts dictation and sends it at once, so hands stay on the animal</li><li>The advice checker takes dictated advice and flags dangerous drugs</li><li>A heuristic on the page, not a private integration: it works with Wispr Flow as installed</li></ul></div>
   </div>
-  <div class="foot"><span>docs/WISPR_FLOW.md · src/lib/dictation.ts</span><span>6</span></div>
 </section>
 
 <!-- 7 · Architecture -->
@@ -171,23 +167,17 @@ h2 { max-width: 1060px; }
     <div class="card"><p><b>Offline first:</b> voice directions and danger rules need no network; the 1962 button always works.</p></div>
     <div class="card"><p><b>Tested:</b> 60 automated tests, voice evaluation set, held-out ML evaluation.</p></div>
   </div>
-  <div class="foot"><span>TypeScript end to end · React · three.js · Express · Vitest</span><span>7</span></div>
 </section>
 
-<!-- 8 · Where AI is used -->
+<!-- 8 · The product, live -->
 <section class="s">
-  <h2>Where AI and ML are used, and why this way</h2>
-  <table>
-    <tr><th>Layer</th><th>What</th><th>Why this way</th></tr>
-    <tr><td>Speech in and out</td><td>Browser speech recognition and synthesis, 10 languages</td><td>Hands-free, free, works on cheap phones</td></tr>
-    <tr><td>Vet input</td><td><b>Wispr Flow</b> dictation</td><td>The vet’s time is the scarcest resource</td></tr>
-    <tr><td>Understanding</td><td>Keyword rules → <b>on-device ML</b> → optional LLM (route choice only)</td><td>Rules are precise; ML handles natural sentences (34.5% → 85.5% on held-out phrases); the farmer confirms ML guesses</td></tr>
-    <tr><td>Languages</td><td>AI translation, checked and shipped with the app</td><td>Any translation that changes a number, drops the name or isn’t in the right script is rejected</td></tr>
-    <tr><td>Paper prescriptions</td><td>Vision AI → unconfirmed → <b>vet confirms</b></td><td>Handwriting gets misread, so AI is never trusted alone</td></tr>
-    <tr><td>Danger decisions, first-aid steps</td><td><b>Rules and cited route data, not AI</b></td><td>One wrong answer can kill an animal</td></tr>
-    <tr><td>Safety proof</td><td>Bharosa Check tests Saathi and any outside AI</td><td>Shows the line holds under pressure</td></tr>
-  </table>
-  <div class="foot"><span>README · eval/RESULTS.md · eval/ML_RESULTS.md</span><span>8</span></div>
+  <h2>The product, live</h2>
+  <div class="grid g2" style="gap:18px">
+    <div class="card shot"><img src="file:///C:/ns/video/out/shot1.jpg"><p><b>Welcome page:</b> the voice loop, Wispr Flow at its heart, one-click demo</p></div>
+    <div class="card shot"><img src="file:///C:/ns/video/out/shot2.jpg"><p><b>Voice first aid:</b> Saathi asks, the farmer answers, the 3D cowshed shows the spot</p></div>
+    <div class="card shot"><img src="file:///C:/ns/video/out/shot3.jpg"><p><b>Vet portal:</b> reply dictated with Wispr Flow, speaking-speed stat</p></div>
+    <div class="card shot"><img src="file:///C:/ns/video/out/shot4.jpg"><p><b>10 languages:</b> the same app in Tamil, with Saathi’s voice switched too</p></div>
+  </div>
 </section>
 
 <!-- 9 · Safety and proof -->
@@ -203,7 +193,6 @@ h2 { max-width: 1060px; }
     <div class="card"><div class="big">85.5%</div><p>held-out phrases with rules + on-device ML (rules alone 34.5%)</p></div>
     <div class="card"><div class="big">60</div><p>automated tests incl. answers in all 10 languages</p></div>
   </div>
-  <div class="foot"><span>Honest limits: test phrases are a development set; routes are marked for veterinary validation; demo vets are simulated</span><span>9</span></div>
 </section>
 
 <!-- 10 · Users and impact -->
@@ -220,7 +209,6 @@ h2 { max-width: 1060px; }
     <div class="card"><div class="big">Safer milk</div><p>withdrawal countdowns and banned-drug warnings protect families and buyers</p></div>
     <div class="card"><div class="big">53.7 cr</div><p>livestock; 9.5 crore owners on the national digital livestock mission</p></div>
   </div>
-  <div class="foot"><span>Sources: 20th Livestock Census; NDLM summary (Dec 2025); ICAR on Pashu Sakhis. Impact to be measured in the pilot.</span><span>10</span></div>
 </section>
 
 <!-- 11 · Dependencies -->
@@ -236,7 +224,6 @@ h2 { max-width: 1060px; }
     <tr><td>Hosting (one small server)</td><td>Cases, vet portal</td><td>Low</td><td>Downtime. <b>Mitigation:</b> routes run offline; 1962 button always works</td></tr>
   </table>
   <p style="margin-top:10px"><b>The core loop</b> (voice directions, danger rules, vet loop, 10 languages) <b>needs no paid API.</b></p>
-  <div class="foot"><span>docker compose up · no keys needed</span><span>11</span></div>
 </section>
 
 <!-- 12 · Launch and business model -->
@@ -249,9 +236,8 @@ h2 { max-width: 1060px; }
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h3>Business model</h3><p><b>Free for farmers.</b> Dairy cooperatives and milk processors pay about <b>₹20 per animal per year</b> (to be validated in the pilot): healthier animals, more milk, fewer rejected loads. Training programmes license 3D practice. Distribution through milk collection centres, visited twice a day.</p></div>
-    <div class="card"><h3>Try it now</h3><p>Live site → <b>▶ Try the 60-second demo</b>. Or <b>docker compose up</b> → localhost:8787. Farmer <b>/</b> · Vet <b>/vet</b> (code <b>demo</b>) · Safety <b>/bharosa</b></p><p style="margin-top:6px"><b>Haath pashu pe, Saathi aapke saath.</b> · Meenakshi Satpathy · Manas Girdhar</p></div>
+    <div class="card"><h3>Try it now</h3><p>🌐 <b>nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net</b> → <b>▶ Try the 60-second demo</b><br>💻 <b>github.com/meenakshisatpathy20-del/NANDI-SAATHI</b><br> Or <b>docker compose up</b> → localhost:8787. Farmer <b>/</b> · Vet <b>/vet</b> (code <b>demo</b>) · Safety <b>/bharosa</b></p><p style="margin-top:6px"><b>Haath pashu pe, Saathi aapke saath.</b> · Meenakshi Satpathy · Manas Girdhar</p></div>
   </div>
-  <div class="foot"><span>nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net</span><span>12</span></div>
 </section>
 <script>
 // The website's doodles (src/components/Doodles.tsx): Madhubani sun, Warli people and cows, rangoli dots, clouds, grass.
