@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useStore } from '../state/store';
 import { useT, fmtSec } from '../lib/i18n';
-import { listen, speak, stopSpeaking, recognitionSupported } from '../lib/speech';
+import { listen, speak, stopSpeaking, recognitionSupported, micBlocked } from '../lib/speech';
 import { ROUTES } from '../../shared/routes/routes';
 import { startRoute, handle, currentStep, confirmText, unclearText, caseSummary, type RouteState, type EngineEvent, type Input } from '../../shared/routes/engine';
 import type { RouteId } from '../../shared/nlp/intent';
@@ -242,7 +242,10 @@ export default function RoutePlayer() {
       if (cancelled || ac.signal.aborted) return;
       setPhase('idle');
       if (text) feed({ kind: 'speech', text });
-      else setPhase('paused');
+      else {
+        if (micBlocked()) setHeard(t({ hi: 'माइक बंद है। ब्राउज़र में 🔒 दबाकर माइक की अनुमति दीजिए, या नीचे के बटन दबाइए।', en: 'The microphone is blocked. Tap 🔒 in the address bar to allow it, or use the buttons below.' }));
+        setPhase('paused');
+      }
     })();
     return () => {
       cancelled = true;

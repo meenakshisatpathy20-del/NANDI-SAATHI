@@ -15,6 +15,9 @@ import { useRef, useState } from 'react';
 export function useDictationAware<E extends HTMLInputElement | HTMLTextAreaElement = HTMLTextAreaElement>() {
   const lastTypingKey = useRef(0);
   const hotkeyAt = useRef(0);
+  /** When the Wispr key went down: the time until the text lands is the speaking time. */
+  const pressAt = useRef(0);
+  const [spoken, setSpoken] = useState<{ words: number; secs: number } | null>(null);
   const pasted = useRef(false);
   const [dictated, setDictated] = useState(false);
   const [listening, setListening] = useState(false);
@@ -27,6 +30,7 @@ export function useDictationAware<E extends HTMLInputElement | HTMLTextAreaEleme
       const k = e.key;
       const wispr = (e.ctrlKey && e.metaKey) || k === 'Fn' || k === 'FnLock';
       if (wispr) {
+        if (!listening) pressAt.current = Date.now();
         hotkeyAt.current = Date.now();
         setListening(true);
         return;
@@ -46,21 +50,27 @@ export function useDictationAware<E extends HTMLInputElement | HTMLTextAreaEleme
       pasted.current = true;
       if (recentHotkey()) {
         setDictated(true);
-        hotkeyAt.current = 0; // one key press, one dictation
+        // keep hotkeyAt until onChange measures the words, then it is cleared there
       }
     },
     onChange: (e: React.ChangeEvent<E>) => {
       const v = e.target.value;
       const inserted = v.length - value.length;
       const burst = inserted >= 12 && Date.now() - lastTypingKey.current > 400;
-      if (burst && (!pasted.current || recentHotkey())) {
+      const viaWispr = recentHotkey();
+      if (burst && (!pasted.current || viaWispr)) {
         setDictated(true);
         hotkeyAt.current = 0;
+        if (viaWispr && pressAt.current) {
+          const added = v.slice(value.length).trim();
+          setSpoken({ words: added.split(/\s+/).filter(Boolean).length, secs: Math.max(1, Math.round((Date.now() - pressAt.current) / 1000)) });
+          pressAt.current = 0;
+        }
       }
       if (inserted > 0) setListening(false);
       pasted.current = false;
       set(v);
     },
   });
-  return { bind, dictated, setDictated, listening };
+  return { bind, dictated, setDictated: (d: boolean) => { setDictated(d); if (!d) setSpoken(null); }, listening, spoken };
 }

@@ -2,21 +2,10 @@ import { useState, useSyncExternalStore } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useStore, uid, COW_COLOURS, type Animal } from '../state/store';
 import { LANGUAGES } from '../../shared/i18n/lang';
-import { ROUTES } from '../../shared/routes/routes';
-import { isExtra, localize, subscribe, getVersion, loadLanguage, request, langStatus, collectPairs } from '../lib/translate';
+import { isExtra, localize, subscribe, getVersion, prepareLanguage, langStatus } from '../lib/translate';
+import { LANG_SOURCES } from '../lib/langSources';
 import { speak, listen, recognitionSupported } from '../lib/speech';
 import { CowFace } from '../components/Doodles';
-
-/** Main screen phrases, prepared together with the routes when a language is picked. */
-const ONBOARDING_TEXT = [
-  { hi: 'इमरजेंसी', en: 'Emergency' },
-  { hi: 'जाँच', en: 'Check-ups' },
-  { hi: 'डॉक्टर', en: 'Vet' },
-  { hi: 'सलाह जाँच', en: 'Check' },
-  { hi: 'अभ्यास', en: 'Practice' },
-  { hi: 'भरोसा', en: 'Trust' },
-  { hi: 'घर', en: 'Home' },
-];
 
 /** Three quick screens: language, who you are, your animal. Everything can be spoken. */
 export default function Onboarding() {
@@ -40,8 +29,7 @@ export default function Onboarding() {
     }
     // Get every first-aid step in this language now, so Saathi is ready before an emergency.
     setPrep('loading');
-    await loadLanguage(code);
-    if (langStatus(code).state !== 'fallback') await request(code, Array.from(collectPairs([ROUTES, ONBOARDING_TEXT])));
+    await prepareLanguage(code, LANG_SOURCES);
     setPrep(langStatus(code).state === 'fallback' ? 'fallback' : 'ready');
     speak('नंदी साथी में आपका स्वागत है।', code);
   };
@@ -55,7 +43,7 @@ export default function Onboarding() {
     update((d) => ({
       ...d,
       onboarded: true,
-      profile: { ...d.profile, lang, name: name.trim() || (tt('किसान', 'Farmer')), village: village.trim() },
+      profile: { ...d.profile, lang, name: name.trim(), village: village.trim() },
       animals: animal.name.trim() ? [...d.animals, { ...animal, name: animal.name.trim() }] : d.animals.length ? d.animals : [{ ...animal, name: animal.species === 'buffalo' ? 'Kajri' : 'Gauri' }],
     }));
     speak(tt('सब तैयार है। जब भी कुछ हो, मुझे बताइए।', 'All set. Tell me any time what happened.'), lang);

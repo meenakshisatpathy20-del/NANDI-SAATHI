@@ -194,7 +194,7 @@ app.post('/api/cases', (req, res) => {
   const c: Case = {
     id: newId('case'),
     createdAt: new Date().toISOString(),
-    farmer: { name: String(b.farmer?.name ?? 'Farmer').slice(0, 60), village: String(b.farmer?.village ?? '').slice(0, 60), phone: b.farmer?.phone ? String(b.farmer.phone).slice(0, 15) : undefined },
+    farmer: { name: String(b.farmer?.name || 'Farmer').slice(0, 60), village: String(b.farmer?.village ?? '').slice(0, 60), phone: b.farmer?.phone ? String(b.farmer.phone).slice(0, 15) : undefined },
     animal: { name: String(b.animal?.name ?? 'Animal').slice(0, 40), species: b.animal?.species === 'buffalo' ? 'buffalo' : 'cow', age: b.animal?.age ? String(b.animal.age).slice(0, 20) : undefined },
     lang: cleanLang(b.lang),
     routeId: String(b.routeId),
@@ -281,7 +281,7 @@ app.post('/api/parchi', upload.single('photo'), async (req, res) => {
   const c: Case = {
     id: newId('case'),
     createdAt: now,
-    farmer: { name: String(b.farmerName ?? 'Farmer').slice(0, 60), village: String(b.village ?? '').slice(0, 60), phone: b.phone ? String(b.phone).slice(0, 15) : undefined },
+    farmer: { name: String(b.farmerName || 'Farmer').slice(0, 60), village: String(b.village ?? '').slice(0, 60), phone: b.phone ? String(b.phone).slice(0, 15) : undefined },
     animal: { name: String(b.animalName ?? 'Animal').slice(0, 40), species: b.species === 'buffalo' ? 'buffalo' : 'cow' },
     lang: cleanLang(b.lang),
     routeId: 'parchi',

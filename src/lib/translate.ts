@@ -168,3 +168,24 @@ export function collectPairs(obj: unknown, out = new Set<string>(), seen = new S
   for (const v of Object.values(o)) if (v && typeof v === 'object') collectPairs(v, out, seen);
   return out;
 }
+
+/**
+ * Prepare a language in one go: everything already translated, then every screen string,
+ * every first-aid step and the safety texts. Resolves when done (or when it cannot be done).
+ */
+export async function prepareLanguage(lang: string, sources: unknown[]): Promise<void> {
+  if (!isExtra(lang)) return;
+  await loadLanguage(lang);
+  if (langStatus(lang).state === 'fallback') return;
+  const all = Array.from(collectPairs(sources));
+  const d = getDict(lang);
+  const missing = all.filter((t) => !(t in d));
+  if (missing.length) {
+    status.set(lang, { state: 'loading', note: 'preparing' });
+    bump();
+    await request(lang, missing);
+  }
+  const n = Object.keys(getDict(lang)).length;
+  status.set(lang, n > 0 ? { state: 'ready', count: n } : { state: 'fallback', note: 'translation not available' });
+  bump();
+}

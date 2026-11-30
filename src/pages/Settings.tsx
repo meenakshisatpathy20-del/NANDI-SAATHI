@@ -21,7 +21,7 @@ export default function Settings() {
 
   return (
     <div className="col" style={{ gap: 14 }}>
-      <h1>⚙️ {t('सेटिंग', 'Settings')}</h1>
+      <div className="row"><h1 style={{ margin: 0 }}>⚙️ {t('सेटिंग', 'Settings')}</h1><span className="spacer" /><Link className="chip-btn" to="/welcome">ℹ️ {t('नंदी साथी के बारे में / डेमो', 'About Nandi Saathi / demo')}</Link></div>
       <div className="card col">
         <label className="field">{t('भाषा', 'Language')}
           <select className="input" value={p.lang} onChange={(e) => set({ lang: e.target.value })}>

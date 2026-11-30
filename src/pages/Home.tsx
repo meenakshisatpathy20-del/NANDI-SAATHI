@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useStore } from '../state/store';
 import { useT } from '../lib/i18n';
-import { listen, speak, recognitionSupported, onSpeaking } from '../lib/speech';
+import { listen, speak, recognitionSupported, onSpeaking, micBlocked } from '../lib/speech';
 import { respond } from '../../shared/safety/responder';
 import { ROUTES } from '../../shared/routes/routes';
 import type { RouteId } from '../../shared/nlp/intent';
@@ -109,7 +109,10 @@ export default function Home() {
     const text = await listen({ lang: speechLang, onPartial: setHeard });
     setState('idle');
     if (text) handle(text);
-    else setHeard(t('कुछ सुनाई नहीं दिया। फिर से दबाइए।', "I didn't hear anything. Tap again."));
+    else if (micBlocked()) {
+      setHeard(t({ hi: 'माइक बंद है। ब्राउज़र में 🔒 दबाकर माइक की अनुमति दीजिए, या नीचे लिखिए / Wispr Flow से बोलिए।', en: 'The microphone is blocked. Tap 🔒 in the address bar to allow it, or type below / speak with Wispr Flow.' }));
+      document.getElementById('say-box')?.focus();
+    } else setHeard(t('कुछ सुनाई नहीं दिया। फिर से दबाइए।', "I didn't hear anything. Tap again."));
   };
 
   // Dictated with Wispr Flow: send it straight away (hands stay on the animal).
@@ -231,15 +234,17 @@ export default function Home() {
         ))}
       </div>
 
-      <div className="section-title"><h2>{t('जाँच', 'Check-ups')}</h2><span className="doodle">{t('बोलकर नापिए', 'measure by voice')}</span></div>
-      <div className="tiles">
-        {CHECKS.map((id) => (
-          <button key={id} type="button" className="tile ck" onClick={() => go(id)}>
-            <span className="emoji" aria-hidden>{ROUTES[id].icon}</span>
-            <span className="t-title">{t(ROUTES[id].title)}</span>
-          </button>
-        ))}
-      </div>
+      <details className="more card" style={{ padding: 12 }}>
+        <summary className="section-title" style={{ margin: 0 }}><h2 style={{ margin: 0 }}>🩺 {t('जाँच', 'Check-ups')} ▸</h2><span className="doodle">{t('बोलकर नापिए: बुखार, साँस, थन, वज़न', 'measure by voice: fever, breathing, udder, weight')}</span></summary>
+        <div className="tiles" style={{ marginTop: 10 }}>
+          {CHECKS.map((id) => (
+            <button key={id} type="button" className="tile ck" onClick={() => go(id)}>
+              <span className="emoji" aria-hidden>{ROUTES[id].icon}</span>
+              <span className="t-title">{t(ROUTES[id].title)}</span>
+            </button>
+          ))}
+        </div>
+      </details>
 
       <div className={`card heat ${heat?.band ?? 'none'}`}>
         <span className="thermo" aria-hidden>{heat ? (heat.band === 'severe' ? '🥵' : heat.band === 'moderate' ? '☀️' : heat.band === 'mild' ? '🌤️' : '😌') : '🌡️'}</span>

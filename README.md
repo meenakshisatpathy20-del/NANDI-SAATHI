@@ -9,13 +9,17 @@ Nandi Saathi speaks one step at a time, waits for *"ho gaya"*, listens for *haan
 
 **🌐 Live demo:** https://nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net  ·  Vet portal: [/vet](https://nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net/vet) (demo access code `demo`)  ·  Safety: [/bharosa](https://nandi-saathi-dpasdeduasa5c2gb.koreacentral-01.azurewebsites.net/bharosa)
 
+## Try it in 60 seconds
+
+Open the site and press **▶ Try the 60-second demo** on the welcome page. It creates a sample emergency and opens the vet's screen. Press **I'm on it**, click the reply box, hold **Ctrl+Win** (Mac: **fn**) and speak with **Wispr Flow**. The panel shows how many words you spoke and in how many seconds. Then open the farmer app: the reply is waiting, and Saathi reads it aloud.
+
 ## What it does
 
 | | |
 |---|---|
 | 🗣️ **Voice directions** | 11 first-aid and check-up routes. Each step is spoken, the app waits for "done", yes/no or a number, reads numbers back ("You said 104, right?"), runs timers, and lets the farmer count breaths out loud. Commands work at any moment: *ruko* (stop), *dobara bolo* (repeat), *doctor bulao* (call vet). |
 | 🚨 **Route change → vet** | Danger rules are plain code, not model guesses. When one trips, the case goes **at once** to every on-duty vet, while first aid continues. If nobody responds, the case is re-sent to more vets at 2 minutes, then the app tells the farmer to call 1962 at 5 minutes. |
-| 🛖 **3D goshala** | A stylised Indian cow (with hump) or buffalo in a thatched village shed. Each step moves the camera, shows the symptom (bloat, panting, skin lumps, lying down), lights up the exact spot and brings in the tool (thermometer, tape, bucket, syringe). Drag to look around. VR is offered where a headset is supported. |
+| 🛖 **3D goshala** | A stylised Indian cow (with hump) or buffalo in a thatched village shed. Each step moves the camera, shows the symptom (bloat, panting, skin lumps, lying down), lights up the exact spot and brings in the tool (thermometer, tape, bucket, syringe). Drag to look around. **VR:** on a headset browser (e.g. Meta Quest) an Enter VR button appears; you stand on the floor beside the animal, facing the spot for the current step, and move with each step. Tested with Meta's WebXR emulator (IWER, Quest 3 profile). |
 | 👩‍⚕️ **Vet loop with Wispr Flow** | The vet gets a ready case card: readings, voice transcript, voice-guided photos. They reply and prescribe by speaking through Wispr Flow (or typing). Saathi speaks it to the farmer; the farmer can replay it with 🔊 any time. |
 | 💊 **Prescription help** | Only a registered vet prescribes. Saathi reads the prescription aloud, tracks doses, insists on the full course, counts down the **milk-withholding period**, and shows 3D dose steps **only for items the vet marked "farmer may give"**. |
 | 📄 **Parchi padho** | Photograph a vet's paper prescription. Vision AI reads it, Saathi reads it aloud as **unconfirmed**, and it goes to a vet who corrects and confirms it in the portal. Only after confirmation: dose tracking and the 3D dose guide. Without a key, a clearly labelled sample prescription shows the flow. |

@@ -8,13 +8,14 @@
   "license": "MIT",
   "scripts": {
     "dev": "concurrently -n web,api -c yellow,green \"vite\" \"tsx watch server/index.ts\"",
-    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "build": "tsx scripts/ui-strings.ts && tsc -p tsconfig.json --noEmit && vite build",
     "start": "NODE_ENV=production tsx server/index.ts",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "bharosa": "tsx shared/safety/cli.ts",
     "eval:voice": "tsx tests/voice-eval.ts",
-    "train": "tsx shared/ml/train.ts"
+    "train": "tsx shared/ml/train.ts",
+    "i18n:strings": "tsx scripts/ui-strings.ts"
   },
   "dependencies": {
     "express": "^4.21.1",

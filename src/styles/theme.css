@@ -344,3 +344,48 @@ button.dictated { cursor: pointer; font-family: inherit; color: inherit; }
 .dictated.live { background: #ffe1d6; animation: wispr-pulse 1s ease-in-out infinite; }
 @keyframes wispr-pulse { 50% { transform: scale(1.06); box-shadow: 0 0 0 6px rgba(226, 95, 60, 0.18); } }
 @media (prefers-reduced-motion: reduce) { .dictated.live { animation: none; } }
+
+/* ---------- Landing (Wispr Flow as the hero) ---------- */
+.landing-hero { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; }
+.landing-hero .hero-cow { display: grid; place-items: center; }
+.eyebrow { margin: 0; font-weight: 800; color: var(--terracotta); letter-spacing: .3px; }
+.landing-title { font-size: clamp(34px, 6vw, 58px); line-height: 1.02; margin: 6px 0 10px; }
+.landing-title span { color: var(--indigo); font-size: .62em; }
+.lede { font-size: 19px; max-width: 640px; margin: 0 0 12px; }
+.wispr-hero { background: #fff; display: flex; flex-direction: column; gap: 14px; }
+.wispr-mark { width: 54px; height: 54px; border-radius: 14px; background: var(--ink); color: #fff; display: grid; place-items: center; font: 800 26px var(--font-head); box-shadow: 3px 3px 0 var(--marigold); }
+.loop { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; counter-reset: loop; }
+.loop button { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; text-align: left; font: inherit; color: inherit; cursor: pointer; padding: 10px 12px; border: var(--line); border-radius: 16px; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); transition: background .2s, transform .2s; }
+.loop li.done button { background: var(--leaf-soft); }
+.loop li.on button { background: var(--turmeric); transform: translateY(-3px); }
+.loop-ico { font-size: 26px; }
+.loop-stage { border: var(--line); border-radius: 18px; padding: 14px 16px; min-height: 150px; background: var(--cream); display: flex; flex-direction: column; gap: 8px; }
+.loop-stage.vet { background: #f3ecff; }
+.loop-say { font-size: 22px; font-weight: 700; margin: 0; }
+.fake-reply .reply-text { font-size: 19px; margin: 8px 0 0; min-height: 56px; background: #fff; border: 2px solid var(--ink); border-radius: 12px; padding: 8px 12px; }
+.caret { animation: blink 1s steps(1) infinite; color: var(--marigold); }
+@keyframes blink { 50% { opacity: 0; } }
+.doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.door { display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: inherit; margin: 0 !important; transition: transform .15s; }
+.door:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-lg); }
+.door b { font: 800 24px var(--font-head); }
+.door-ico { font-size: 38px; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.facts div { border: var(--line); border-radius: 16px; padding: 10px 12px; background: var(--paper); display: flex; flex-direction: column; }
+.facts b { font: 800 30px var(--font-head); color: var(--indigo); }
+.facts span { font-size: 14px; }
+@media (max-width: 720px) {
+  .landing-hero { grid-template-columns: 1fr; }
+  .landing-hero .hero-cow { display: none; }
+  .loop { grid-template-columns: repeat(2, 1fr); }
+  .doors { grid-template-columns: 1fr; }
+  .facts { grid-template-columns: repeat(2, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .caret { animation: none; } .loop li.on button { transform: none; } }
+
+/* Wispr Flow panel in the vet portal: the main way to reply */
+.wispr.hero-panel { padding: 14px; border: var(--line); border-radius: 18px; background: #f3ecff; box-shadow: 3px 3px 0 var(--ink); }
+.wispr .speed { font-size: 13px; font-weight: 800; color: var(--indigo); }
+.notice { border: var(--line); border-radius: 14px; padding: 10px 14px; background: var(--warn-soft); font-weight: 600; }
+details.more > summary { cursor: pointer; list-style: none; }
+details.more > summary::-webkit-details-marker { display: none; }

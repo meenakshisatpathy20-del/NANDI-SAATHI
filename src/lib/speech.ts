@@ -12,6 +12,10 @@ const SR: any = typeof window !== 'undefined' ? (window as any).SpeechRecognitio
 export const recognitionSupported = (): boolean => !!SR;
 export const synthesisSupported = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window;
 
+/** Why the last listen() ended early: 'not-allowed' means the microphone is blocked. */
+let lastError = '';
+export const micBlocked = () => lastError === 'not-allowed' || lastError === 'service-not-allowed' || lastError === 'audio-capture';
+
 export interface ListenOptions {
   lang: string;
   continuous?: boolean;
@@ -25,6 +29,7 @@ export interface ListenOptions {
 export function listen(opts: ListenOptions & { ms?: number; signal?: AbortSignal }): Promise<string> {
   return new Promise((resolve) => {
     if (!SR) return resolve('');
+    lastError = '';
     const rec = new SR();
     rec.lang = speechCode(opts.lang);
     rec.interimResults = true;
@@ -53,7 +58,10 @@ export function listen(opts: ListenOptions & { ms?: number; signal?: AbortSignal
       opts.onPartial?.(`${finals} ${interim}`.trim());
       if (!opts.continuous && finals.trim()) finish();
     };
-    rec.onerror = () => finish();
+    rec.onerror = (e: any) => {
+      lastError = String(e?.error ?? '');
+      finish();
+    };
     rec.onend = () => {
       // Chrome stops after silence; keep going while a timed window is open.
       if (!done && opts.continuous && opts.ms) {

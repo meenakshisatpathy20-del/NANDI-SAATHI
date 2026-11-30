@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, setVetToken, type CaseView, type VetView } from '../lib/api';
 import { fmtSec } from '../lib/i18n';
 import { ROUTE_LIST, ROUTES } from '../../shared/routes/routes';
@@ -21,9 +22,25 @@ const TEMPLATES = [
   'Bring the animal to the veterinary hospital tomorrow morning. Keep her in shade with water tonight.',
 ];
 
+/**
+ * One shared audio context for the emergency ring. Browsers keep audio off until the
+ * page is clicked once, so the portal shows "Turn on alarm sound" until then.
+ */
+let audio: AudioContext | null = null;
+const audioCtx = () => (audio ??= new AudioContext());
+export const soundReady = () => !!audio && audio.state === 'running';
+async function unlockSound() {
+  try {
+    await audioCtx().resume();
+  } catch {
+    /* no audio */
+  }
+}
+
 function beep() {
   try {
-    const ctx = new AudioContext();
+    const ctx = audioCtx();
+    if (ctx.state !== 'running') return;
     [0, 0.25, 0.5].forEach((t) => {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
@@ -44,6 +61,16 @@ export default function VetPortal() {
   const [me, setMe] = useState<VetView | null>(null);
   const [vets, setVets] = useState<VetView[]>([]);
   const [tab, setTab] = useState<'queue' | 'review'>('queue');
+  const [params] = useSearchParams();
+  const focusCase = params.get('case');
+  const demo = params.get('demo') === '1';
+  const [sound, setSound] = useState(soundReady());
+  useEffect(() => {
+    // The first click anywhere switches the alarm sound on.
+    const on = () => unlockSound().then(() => setSound(soundReady()));
+    window.addEventListener('pointerdown', on, { once: true });
+    return () => window.removeEventListener('pointerdown', on);
+  }, []);
 
   useEffect(() => {
     api.vets().then((v) => {
@@ -54,6 +81,13 @@ export default function VetPortal() {
         if (found && saved) {
           setVetToken(saved.token, saved.id);
           setMe(found);
+        } else if (demo) {
+          // "Try the demo" from the welcome page: sign in as the first demo vet.
+          const d = v.find((x) => x.demo && x.kind === 'vet');
+          if (d) {
+            setVetToken('demo', d.id);
+            setMe(d);
+          }
         }
       } catch {
         /* ignore */
@@ -80,13 +114,19 @@ export default function VetPortal() {
         <span className="pill green">✓ {me.reg}</span>
         <span className="spacer" />
         <button className={`btn small ${me.onDuty ? 'yes' : ''}`} onClick={() => api.duty(me.id, !me.onDuty).then((v) => setMe({ ...me, onDuty: v.onDuty }))}>{me.onDuty ? '🟢 On duty' : '⚪ Off duty'}</button>
+        {!sound && <button className="btn small sun" onClick={() => unlockSound().then(() => setSound(soundReady()))}>🔔 Turn on alarm sound</button>}
         <button className="btn small" onClick={() => { localStorage.removeItem(VET_KEY); setVetToken(''); setMe(null); }}>Log out</button>
       </div>
       <div className="row">
         <button className={`btn small ${tab === 'queue' ? 'sun' : ''}`} onClick={() => setTab('queue')}>🚨 Case queue</button>
         <button className={`btn small ${tab === 'review' ? 'sun' : ''}`} onClick={() => setTab('review')}>📋 Review first-aid routes</button>
       </div>
-      {tab === 'queue' ? <Queue me={me} /> : <RouteReview me={me} />}
+      {demo && tab === 'queue' && (
+        <div className="notice">
+          🎬 <b>Demo:</b> a farmer’s emergency is open below. Press <b>✋ I'm on it</b>, click the reply box, hold <span className="kbd">Ctrl</span>+<span className="kbd">Win</span> (Mac: <span className="kbd">fn</span>) and speak your advice with Wispr Flow. Then open the <Link to="/">farmer app</Link> to hear Saathi speak it.
+        </div>
+      )}
+      {tab === 'queue' ? <Queue me={me} focus={focusCase} /> : <RouteReview me={me} />}
     </div>
   );
 }
@@ -167,9 +207,9 @@ function VetLogin({ vets, onLogin }: { vets: VetView[]; onLogin: (v: VetView, to
   );
 }
 
-function Queue({ me }: { me: VetView }) {
+function Queue({ me, focus }: { me: VetView; focus?: string | null }) {
   const [cases, setCases] = useState<CaseView[]>([]);
-  const [sel, setSel] = useState<string | null>(null);
+  const [sel, setSel] = useState<string | null>(focus ?? null);
   const [stats, setStats] = useState<{ cases: number; open: number; medianFirstResponseSec: number | null; medianReplySec: number | null } | null>(null);
   const seen = useRef<Set<string>>(new Set());
   const first = useRef(true);
@@ -233,7 +273,7 @@ function Queue({ me }: { me: VetView }) {
 
 function CaseDetail({ c, me, onChange }: { c: CaseView; me: VetView; onChange: (c: CaseView) => void }) {
   const [text, setText] = useState('');
-  const { bind, dictated, setDictated, listening } = useDictationAware();
+  const { bind, dictated, setDictated, listening, spoken } = useDictationAware();
   // A paper prescription read by AI arrives pre-filled: the vet corrects it and confirms.
   const toConfirm = c.prescription && !isVerified(c.prescription) ? c.prescription : null;
   const [items, setItems] = useState<RxItem[]>(toConfirm ? toConfirm.items.map((i) => ({ ...i })) : []);
@@ -311,17 +351,21 @@ function CaseDetail({ c, me, onChange }: { c: CaseView; me: VetView; onChange: (
               <div className="small">{toConfirm.source === 'paper-sample' ? 'Sample prescription (pre-read; no AI key set).' : 'Read by AI from the photo above. Check every medicine, dose and day against the photo, correct anything wrong, then confirm.'}{toConfirm.unreadable?.length ? ` Unclear: ${toConfirm.unreadable.join('; ')}` : ''}</div>
             </div>
           )}
-          <div className="wispr">
+          <div className="wispr hero-panel">
             <span className="logo">W</span>
             <div style={{ flex: 1 }}>
-              <b>Reply by voice with Wispr Flow</b>
+              <b style={{ fontSize: 20 }}>🎙️ Reply by voice with Wispr Flow</b>
               <div className="small">Click the box, hold <span className="kbd">fn</span> (Mac) or <span className="kbd">Ctrl</span>+<span className="kbd">Win</span> (Windows) and speak your advice and treatment. Saathi reads it aloud to the farmer in {c.lang === 'en' ? 'English' : 'their language'}.</div>
             </div>
             {listening && <span className="dictated live">🎙️ Wispr Flow is listening…</span>}
             {dictated && !listening && <button type="button" className="dictated" title="Not dictated? Click to remove the mark" onClick={() => setDictated(false)}>🎙️ Dictated with Wispr Flow ✕</button>}
+            {spoken && !listening && <span className="speed">{spoken.words} words in {spoken.secs} s · typing would take ~{Math.max(spoken.secs + 1, Math.round(spoken.words / 0.6))} s</span>}
           </div>
           <textarea ref={ta} className="input" {...bind(text, setText)} placeholder="e.g. Frothy bloat likely. Keep her walking, no feed. I'm reaching in 40 minutes…" style={{ minHeight: 130 }} />
-          <div className="row">{TEMPLATES.map((tpl) => <button key={tpl} className="chip-btn" onClick={() => setText(tpl)}>{tpl.slice(0, 38)}…</button>)}</div>
+          <details className="more">
+            <summary className="faint">No Wispr Flow? Quick replies ▸</summary>
+            <div className="row" style={{ marginTop: 6 }}>{TEMPLATES.map((tpl) => <button key={tpl} className="chip-btn" onClick={() => setText(tpl)}>{tpl.slice(0, 38)}…</button>)}</div>
+          </details>
 
           {me.kind === 'vet' ? (
             <div className="card rx col" style={{ padding: 12 }}>

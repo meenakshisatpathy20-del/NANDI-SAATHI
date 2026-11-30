@@ -502,6 +502,9 @@ export class Barn {
   private ray = new THREE.Raycaster();
   private resizeObs: ResizeObserver;
   private vrButton: HTMLElement | null = null;
+  /** In VR the headset moves the camera inside this rig; the rig is placed beside the animal for each step. */
+  private rig = new THREE.Group();
+  private camWorld = new THREE.Vector3();
   private labelText = 'यहाँ';
   private reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -516,6 +519,8 @@ export class Barn {
 
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.1, 80);
     this.camera.position.copy(this.camGoal);
+    this.rig.add(this.camera);
+    this.scene.add(this.rig);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.enablePan = false;
@@ -558,6 +563,14 @@ export class Barn {
       xr.isSessionSupported('immersive-vr').then((ok) => {
         if (!ok || this.disposed) return;
         this.renderer.xr.enabled = true;
+        this.renderer.xr.setReferenceSpaceType('local-floor');
+        this.renderer.xr.addEventListener('sessionstart', () => this.placeRig());
+        this.renderer.xr.addEventListener('sessionend', () => {
+          this.rig.position.set(0, 0, 0);
+          this.rig.rotation.set(0, 0, 0);
+          this.camera.position.copy(this.camGoal);
+          this.userMoving = false;
+        });
         this.vrButton = VRButton.createButton(this.renderer);
         this.vrButton.classList.add('vr-button');
         host.appendChild(this.vrButton);
@@ -650,6 +663,24 @@ export class Barn {
       this.camGoal.set(-0.6, 2.1, -4.4).add(this.cowGoal);
     }
     this.userMoving = false;
+    if (this.renderer.xr.isPresenting) this.placeRig();
+  }
+
+  /**
+   * VR: stand the viewer on the floor at this step's viewpoint, facing the spot.
+   * (Without a rig the headset starts at the scene origin, inside the animal.)
+   */
+  private placeRig() {
+    const from = this.camGoal.clone();
+    const to = this.targetGoal.clone();
+    const flat = new THREE.Vector3(from.x - to.x, 0, from.z - to.z);
+    // Stand 1.6-2.4 m from the spot, on the ground.
+    const d = Math.min(2.4, Math.max(1.6, flat.length()));
+    if (flat.lengthSq() < 1e-4) flat.set(0, 0, -1);
+    flat.setLength(d);
+    this.rig.position.set(to.x + flat.x, 0, to.z + flat.z);
+    // Face the spot: the headset looks down -Z of the rig.
+    this.rig.rotation.set(0, Math.atan2(flat.x, flat.z), 0);
   }
 
   /** Practice mode: make spots tappable. */
@@ -671,6 +702,7 @@ export class Barn {
     const r = this.renderer.domElement.getBoundingClientRect();
     const v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     this.ray.setFromCamera(v, this.camera);
+    if (this.renderer.xr.isPresenting) return;
     const hits = this.ray.intersectObjects(this.pickables.map((p) => p.obj), false);
     if (hits.length) {
       const h = this.pickables.find((p) => p.obj === hits[0].object);
@@ -735,15 +767,17 @@ export class Barn {
     if (this.marker.visible) {
       const s = 1 + Math.sin(t * 5) * 0.18 * calm;
       this.marker.children[0].scale.setScalar(s);
-      this.marker.children[0].lookAt(this.camera.position);
+      this.marker.children[0].lookAt(this.camera.getWorldPosition(this.camWorld));
       this.marker.children[1].scale.setScalar(1.2 - (s - 1));
     }
     // Camera glides to the step's view unless the farmer is looking around.
-    if (!this.userMoving) {
-      this.camera.position.lerp(this.camGoal, 1 - Math.pow(0.05, dt));
-      this.controls.target.lerp(this.targetGoal, 1 - Math.pow(0.05, dt));
+    if (!this.renderer.xr.isPresenting) {
+      if (!this.userMoving) {
+        this.camera.position.lerp(this.camGoal, 1 - Math.pow(0.05, dt));
+        this.controls.target.lerp(this.targetGoal, 1 - Math.pow(0.05, dt));
+      }
+      this.controls.update();
     }
-    this.controls.update();
     this.renderer.render(this.scene, this.camera);
   }
 

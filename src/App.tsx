@@ -1,12 +1,14 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { lazy, Suspense, useEffect } from 'react';
-import { isExtra, loadLanguage, langStatus } from './lib/translate';
+import { isExtra, prepareLanguage, langStatus } from './lib/translate';
+import { LANG_SOURCES } from './lib/langSources';
 import { LANGUAGES } from '../shared/i18n/lang';
 import { useStore } from './state/store';
 import { useT } from './lib/i18n';
 import { DoodleBg } from './components/Doodles';
 import Home from './pages/Home';
 import Onboarding from './pages/Onboarding';
+import Landing from './pages/Landing';
 
 const RoutePlayer = lazy(() => import('./pages/RoutePlayer'));
 const CasePage = lazy(() => import('./pages/CasePage'));
@@ -26,10 +28,12 @@ export default function App() {
   const vetSide = loc.pathname.startsWith('/vet');
   const ui = data.profile.lang;
   useEffect(() => {
-    if (isExtra(ui)) void loadLanguage(ui);
+    if (isExtra(ui)) void prepareLanguage(ui, LANG_SOURCES);
   }, [ui]);
   const fallback = !vetSide && isExtra(ui) && langStatus(ui).state === 'fallback';
-  const needsOnboarding = !data.onboarded && !vetSide && !loc.pathname.startsWith('/bharosa') && loc.pathname !== '/onboarding';
+  // While a language is being prepared for the first time, show that instead of flashing Hindi.
+  const preparing = !vetSide && data.onboarded && isExtra(ui) && langStatus(ui).state === 'loading' && !(langStatus(ui).count ?? 0);
+  const needsOnboarding = !data.onboarded && !vetSide && !loc.pathname.startsWith('/bharosa') && loc.pathname !== '/onboarding' && loc.pathname !== '/welcome';
 
   return (
     <div className="app">
@@ -59,12 +63,19 @@ export default function App() {
       )}
       <main className="page">
         <Suspense fallback={<p className="doodle center" style={{ fontSize: 22, marginTop: 40 }}>…</p>}>
-          {needsOnboarding ? (
-            <Navigate to="/onboarding" replace />
+          {preparing ? (
+            <div className="center col" style={{ marginTop: 60, gap: 10 }} role="status">
+              <span style={{ fontSize: 56 }}>🗣️</span>
+              <h2>{LANGUAGES.find((l) => l.code === ui)?.name}</h2>
+              <p className="muted">Preparing your language… / भाषा तैयार हो रही है…</p>
+            </div>
+          ) : needsOnboarding ? (
+            <Navigate to="/welcome" replace />
           ) : (
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/onboarding" element={<Onboarding />} />
+              <Route path="/welcome" element={<Landing />} />
               <Route path="/route/:id" element={<RoutePlayer />} />
               <Route path="/cases" element={<Cases />} />
               <Route path="/case/:id" element={<CasePage />} />
