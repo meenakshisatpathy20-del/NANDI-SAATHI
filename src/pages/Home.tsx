@@ -181,7 +181,7 @@ export default function Home() {
           <span aria-hidden>{state === 'listening' ? '👂' : state === 'speaking' ? '🗣️' : '🎤'}</span>
         </button>
         <div className="mic-label">
-          {state === 'listening' ? t('सुन रही हूँ…', 'Listening…') : t(`क्या हुआ ${animal?.name ?? ''} को? बोलिए`, `What happened to ${animal?.name ?? 'your animal'}? Speak`)}
+          {state === 'listening' ? t('सुन रही हूँ…', 'Listening…') : `${animal?.name ? `${animal.name}: ` : ''}${t('क्या हुआ? बोलिए', 'What happened? Speak')}`}
         </div>
         {state === 'listening' && <div className="bars" aria-hidden><span /><span /><span /><span /><span /></div>}
         <div className="heard">{heard}</div>

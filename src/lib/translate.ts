@@ -66,7 +66,7 @@ function ownScript(lang: string, s: string): boolean {
   if (!re) return true;
   const rest = s.replace(/nandi saathi|saathi|wispr flow|whatsapp|pashu sakhi|°f|ml|kg|cm|ai|3d|vr|ok/gi, '');
   const letters = [...rest].filter((c) => /\p{L}/u.test(c));
-  return letters.length < 4 || letters.filter((c) => re.test(c)).length / letters.length >= 0.6;
+  return letters.length < 4 || letters.filter((c) => re.test(c)).length / letters.length >= 0.85 && !letters.some((c) => /[ऀ-෿]/.test(c) && !re.test(c));
 }
 
 function merge(lang: string, map: Dict) {
@@ -191,7 +191,7 @@ export async function prepareLanguage(lang: string, sources: unknown[]): Promise
   const d = getDict(lang);
   const missing = all.filter((t) => !(t in d));
   if (missing.length) {
-    status.set(lang, { state: 'loading', note: 'preparing' });
+    status.set(lang, { state: 'loading', note: 'preparing', count: Object.keys(d).length });
     bump();
     await request(lang, missing);
   }

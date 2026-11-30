@@ -123,15 +123,52 @@ const emit = (on: boolean) => speakingListeners.forEach((f) => f(on));
  */
 let speakSeq = 0;
 export async function speak(text: string, lang: string, rate = 0.92): Promise<void> {
-  if (muted || !synthesisSupported() || !text) return;
+  if (muted || !text) return;
   const seq = ++speakSeq;
+  const hindi = text;
   if (isExtra(lang)) {
-    const r = await forSpeech(lang, text, hasVoiceFor(lang));
+    // Always get the sentence in the farmer's language; how to voice it is decided below.
+    const r = await forSpeech(lang, text, true);
     if (seq !== speakSeq) return; // something newer was spoken meanwhile
     text = r.text;
     lang = r.voice;
   }
-  return speakNow(text, lang, rate);
+  // The phone has a voice for this language: speak it on the phone (works offline).
+  if (synthesisSupported() && (hasVoiceFor(lang) || lang === 'en')) return speakNow(text, lang, rate);
+  // No voice on this phone (common for Marathi, Tamil... and even Hindi on desktops): Saathi's server voice.
+  if (await playServer(text, lang, seq)) return;
+  if (seq !== speakSeq) return;
+  // Offline and no voice: say it with whatever voice exists (Hindi for Devanagari text).
+  return speakNow(/[ऀ-ॿ]/.test(text) ? text : hindi, 'hi', rate);
+}
+
+let audioEl: HTMLAudioElement | null = null;
+/** Play Saathi's server voice for this sentence. Resolves true when it played to the end. */
+async function playServer(text: string, lang: string, seq: number): Promise<boolean> {
+  try {
+    const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, lang: lang.slice(0, 2) }) });
+    if (!res.ok || seq !== speakSeq) return false;
+    const url = URL.createObjectURL(await res.blob());
+    if (seq !== speakSeq) return false;
+    audioEl?.pause();
+    const a = new Audio(url);
+    audioEl = a;
+    emit(true);
+    return await new Promise<boolean>((resolve) => {
+      const done = (ok: boolean) => {
+        URL.revokeObjectURL(url);
+        if (audioEl === a) audioEl = null;
+        emit(false);
+        resolve(ok);
+      };
+      a.onended = () => done(true);
+      a.onerror = () => done(false);
+      a.onpause = () => done(true);
+      a.play().catch(() => done(false));
+    });
+  } catch {
+    return false;
+  }
 }
 
 function speakNow(text: string, lang: string, rate: number): Promise<void> {
@@ -162,6 +199,7 @@ function speakNow(text: string, lang: string, rate: number): Promise<void> {
 
 export function stopSpeaking(): void {
   speakSeq++;
+  audioEl?.pause();
   if (synthesisSupported()) window.speechSynthesis.cancel();
   emit(false);
 }

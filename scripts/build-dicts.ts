@@ -32,7 +32,11 @@ for (const l of LANGUAGES.filter((x) => !x.builtIn)) {
     if (!missing) break;
   }
   const { map } = await fetch(`${base}/api/i18n/${l.code}`).then((x) => x.json() as Promise<{ map: Record<string, string> }>);
-  const keep = Object.fromEntries(texts.filter((t) => map[t] && validTranslation(t, map[t])).map((t) => [t, map[t]]));
+  // Existing checked entries (including hand-written ones) win; the server fills the gaps.
+  const file = path.join(OUT, `${l.code}.json`);
+  const old: Record<string, string> = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  const merged: Record<string, string> = { ...map, ...old };
+  const keep = Object.fromEntries(texts.filter((t) => merged[t] && validTranslation(t, merged[t], l.code)).map((t) => [t, merged[t]]));
   fs.writeFileSync(path.join(OUT, `${l.code}.json`), JSON.stringify(keep, null, 1) + '\n');
 }
 console.log(`${texts.length} strings per language -> ${path.relative(process.cwd(), OUT)}`);

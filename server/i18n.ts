@@ -77,7 +77,7 @@ export function validTranslation(src: string, tr: string, lang?: string): boolea
     const rest = tr.replace(/nandi saathi|saathi|wispr flow|whatsapp|pashu sakhi|°f|ml|kg|cm|ai|3d|vr|ok/gi, '');
     const letters = [...rest].filter((c) => /\p{L}/u.test(c));
     const own = letters.filter((c) => re.test(c)).length;
-    if (letters.length >= 4 && own / letters.length < 0.6) return false;
+    if (letters.length >= 4 && own / letters.length < 0.85 || letters.some((c) => /[ऀ-෿]/.test(c) && !re.test(c))) return false;
   }
   return true;
 }

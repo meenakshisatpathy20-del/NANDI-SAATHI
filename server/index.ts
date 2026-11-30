@@ -16,6 +16,7 @@ import { SCENARIOS, gradeReply, OUTSIDE_SYSTEM_PROMPT } from '../shared/safety/s
 import type { Prescription, RxItem } from '../shared/rx';
 import { LANGUAGES } from '../shared/i18n/lang';
 import { dict, isExtraLang, translateUi, toEnglish } from './i18n';
+import { synth, ttsLangs } from './tts';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -470,6 +471,21 @@ ${en}` : text;
 app.post('/api/to-english', async (req, res) => {
   const text = String(req.body?.text ?? '').slice(0, 600);
   res.json({ text: await toEnglish(text) });
+});
+
+/** Saathi's voice in any of the 10 languages, for phones that have no voice for it. */
+app.post('/api/tts', async (req, res) => {
+  const lang = String(req.body?.lang ?? '');
+  const text = String(req.body?.text ?? '');
+  if (!ttsLangs().includes(lang) || !text.trim()) return res.status(400).json({ error: 'lang and text are required' });
+  try {
+    const file = await synth(lang, text);
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.sendFile(file);
+  } catch (e) {
+    res.status(503).json({ error: (e as Error).message });
+  }
 });
 
 // ---------- Saathi, advice check, route reviews ----------
