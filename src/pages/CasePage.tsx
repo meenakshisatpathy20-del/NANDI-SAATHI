@@ -51,7 +51,7 @@ export default function CasePage() {
   if (err && !c) return <div className="card danger"><h2>{t('केस नहीं मिला', 'Case not found')}</h2><p>{t('इंटरनेट जाँचिए। इमरजेंसी हो तो अभी 1962 पर कॉल कीजिए।', 'Check your internet. In an emergency, call 1962 now.')}</p><a className="btn danger" href="tel:1962">📞 1962</a></div>;
   if (!c) return <p className="doodle center" style={{ fontSize: 22 }}>…</p>;
 
-  const ct = caseTitle(c.routeId, lang);
+  const ct = caseTitle(c.routeId, t);
   const vetMsgs = c.messages.filter((m) => m.from === 'vet');
   const rx = c.prescription;
   const esc = c.escalation;

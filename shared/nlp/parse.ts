@@ -11,15 +11,23 @@ const has = (text: string, phrases: string[]): boolean => {
   return phrases.some((p) => containsPhrase(t, p));
 };
 
-const YES = ['haan', 'han', 'haa', 'ha', 'haanji', 'haan ji', 'ji haan', 'ji', 'yes', 'yeah', 'yep', 'sahi', 'bilkul', 'हाँ', 'हां', 'हा', 'जी', 'जी हाँ', 'बिल्कुल', 'बिलकुल', 'सही'];
-const NO = ['nahi', 'nahin', 'nai', 'na', 'no', 'nope', 'nahi hai', 'bilkul nahi', 'नहीं', 'नही', 'ना', 'नहीं है'];
-const DONE = ['ho gaya', 'hogaya', 'ho gayi', 'ho gai', 'hogayi', 'kar diya', 'kar liya', 'kar li', 'kar di', 'done', 'finished', 'complete', 'ok', 'okay', 'theek hai', 'thik hai', 'हो गया', 'हो गई', 'हो गयी', 'कर दिया', 'कर लिया', 'कर ली', 'ठीक है', 'ओके'];
+/**
+ * Short spoken answers in Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam and Odia,
+ * so a farmer can answer in their own language (the browser recognises it in that language).
+ */
+const YES_IN = ['হ্যাঁ', 'হাঁ', 'হ্যা', 'হুঁ', 'ঠিক আছে', 'होय', 'हो ना', 'అవును', 'ఔను', 'సరే', 'ஆமா', 'ஆமாம்', 'ஆம்', 'சரி', 'હા', 'હાં', 'બરાબર', 'ಹೌದು', 'ಹೂಂ', 'ಸರಿ', 'അതെ', 'ഉവ്വ്', 'ശരി', 'ହଁ', 'ହଁ', 'ଠିକ ଅଛି', 'ଠିକ୍'];
+const NO_IN = ['না', 'নেই', 'নাই', 'नाही', 'नको', 'లేదు', 'కాదు', 'వద్దు', 'இல்லை', 'இல்ல', 'வேண்டாம்', 'ના', 'નહીં', 'નથી', 'ಇಲ್ಲ', 'ಬೇಡ', 'ಅಲ್ಲ', 'ഇല്ല', 'വേണ്ട', 'അല്ല', 'ନା', 'ନାହିଁ', 'ନାହିଁ'];
+const DONE_IN = ['হয়ে গেছে', 'হয়েছে', 'করেছি', 'झालं', 'झाले', 'केलं', 'केले', 'అయిపోయింది', 'అయింది', 'చేశాను', 'చేసాను', 'முடிஞ்சது', 'முடிந்தது', 'ஆச்சு', 'செஞ்சாச்சு', 'செய்தேன்', 'થઈ ગયું', 'થયું', 'કર્યું', 'ಆಯ್ತು', 'ಆಗಿದೆ', 'ಮಾಡಿದೆ', 'കഴിഞ്ഞു', 'ചെയ്തു', 'ആയി', 'ହୋଇଗଲା', 'ହେଲା', 'କଲି'];
+
+const YES = [...YES_IN, 'haan', 'han', 'haa', 'ha', 'haanji', 'haan ji', 'ji haan', 'ji', 'yes', 'yeah', 'yep', 'sahi', 'bilkul', 'हाँ', 'हां', 'हा', 'जी', 'जी हाँ', 'बिल्कुल', 'बिलकुल', 'सही'];
+const NO = [...NO_IN, 'nahi', 'nahin', 'nai', 'na', 'no', 'nope', 'nahi hai', 'bilkul nahi', 'नहीं', 'नही', 'ना', 'नहीं है'];
+const DONE = [...DONE_IN, 'ho gaya', 'hogaya', 'ho gayi', 'ho gai', 'hogayi', 'kar diya', 'kar liya', 'kar li', 'kar di', 'done', 'finished', 'complete', 'ok', 'okay', 'theek hai', 'thik hai', 'हो गया', 'हो गई', 'हो गयी', 'कर दिया', 'कर लिया', 'कर ली', 'ठीक है', 'ओके'];
 
 export type Command = 'stop' | 'repeat' | 'vet' | 'skip' | 'help';
 const COMMANDS: Record<Command, string[]> = {
-  stop: ['ruko', 'ruk jao', 'rukiye', 'ruk', 'stop', 'pause', 'band karo', 'रुको', 'रुकिए', 'रुक जाओ', 'बंद करो'],
-  repeat: ['dobara', 'phir se', 'fir se', 'repeat', 'again', 'kya bola', 'samjha nahi', 'samajh nahi', 'दोबारा', 'फिर से', 'क्या बोला', 'समझ नहीं'],
-  vet: ['vet bulao', 'doctor bulao', 'daktar bulao', 'call vet', 'call doctor', 'vet ko bulao', 'doctor ko bulao', 'डॉक्टर बुलाओ', 'डॉक्टर को बुलाओ', 'डाक्टर बुलाओ', 'वेट बुलाओ'],
+  stop: ['থামো', 'থামুন', 'थांबा', 'थांब', 'ఆగు', 'ఆపు', 'நிறுத்து', 'நில்லு', 'રોકો', 'થોભો', 'ನಿಲ್ಲಿಸು', 'ನಿಲ್ಲು', 'നിർത്ത്', 'നിർത്തൂ', 'ରୁହ', 'ବନ୍ଦ କର', 'ruko', 'ruk jao', 'rukiye', 'ruk', 'stop', 'pause', 'band karo', 'रुको', 'रुकिए', 'रुक जाओ', 'बंद करो'],
+  repeat: ['আবার', 'पुन्हा', 'మళ్ళీ', 'మళ్లీ', 'மீண்டும்', 'திரும்ப சொல்', 'ફરીથી', 'ફરી', 'ಮತ್ತೆ', 'ಇನ್ನೊಮ್ಮೆ', 'വീണ്ടും', 'ପୁଣି', 'dobara', 'phir se', 'fir se', 'repeat', 'again', 'kya bola', 'samjha nahi', 'samajh nahi', 'दोबारा', 'फिर से', 'क्या बोला', 'समझ नहीं'],
+  vet: ['ডাক্তার ডাকো', 'ডাক্তার ডাকুন', 'डॉक्टरांना बोलवा', 'डॉक्टरला बोलवा', 'డాక్టర్‌ని పిలువు', 'డాక్టర్ని పిలువు', 'డాక్టర్‌ను పిలవండి', 'டாக்டரை கூப்பிடு', 'டாக்டரைக் கூப்பிடு', 'ડૉક્ટરને બોલાવો', 'ડોક્ટરને બોલાવો', 'ಡಾಕ್ಟರ್ ಕರೆಯಿರಿ', 'ಡಾಕ್ಟರನ್ನು ಕರೆಯಿರಿ', 'ഡോക്ടറെ വിളിക്കൂ', 'ഡോക്ടറെ വിളിക്ക്', 'ଡାକ୍ତର ଡାକ', 'ଡାକ୍ତରଙ୍କୁ ଡାକ', 'vet bulao', 'doctor bulao', 'daktar bulao', 'call vet', 'call doctor', 'vet ko bulao', 'doctor ko bulao', 'डॉक्टर बुलाओ', 'डॉक्टर को बुलाओ', 'डाक्टर बुलाओ', 'वेट बुलाओ'],
   skip: ['aage', 'agla', 'next', 'skip', 'chhodo', 'अगला', 'आगे'],
   help: ['madad', 'help', 'bachao', 'मदद', 'बचाओ'],
 };
@@ -62,7 +70,10 @@ const HUNDRED = ['hundred', 'sau', 'सौ', 'सो'];
 const POINT = ['point', 'dashamlav', 'dashmalav', 'दशमलव', 'पॉइंट', 'प्वाइंट'];
 
 const NATIVE: Record<string, string> = {};
-[...'०१२३४५६७८९'].forEach((d, i) => (NATIVE[d] = String(i)));
+// Devanagari, Bengali, Gujarati, Odia, Tamil, Telugu, Kannada and Malayalam digits.
+[0x0966, 0x09e6, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66].forEach((base) => {
+  for (let i = 0; i < 10; i++) NATIVE[String.fromCodePoint(base + i)] = String(i);
+});
 const latinDigits = (s: string) => [...s].map((c) => NATIVE[c] ?? c).join('');
 
 /**

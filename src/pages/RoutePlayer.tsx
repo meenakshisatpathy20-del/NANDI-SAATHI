@@ -311,7 +311,7 @@ export default function RoutePlayer() {
       {celebrate && <Confetti />}
       <div className="row">
         <button className="chip-btn" onClick={() => nav('/')}>← {t('घर', 'Home')}</button>
-        <h2 style={{ margin: 0 }}>{route.icon} {route.title[lang]}</h2>
+        <h2 style={{ margin: 0 }}>{route.icon} {t(route.title)}</h2>
         <span className="spacer" />
         <span className="pill yellow">{animal.name}</span>
       </div>

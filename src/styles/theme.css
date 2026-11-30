@@ -340,3 +340,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-weight: 700;
   .stage { height: min(64vh, 620px); }
   .tiles { grid-template-columns: repeat(4, 1fr); }
 }
+button.dictated { cursor: pointer; font-family: inherit; color: inherit; }
+.dictated.live { background: #ffe1d6; animation: wispr-pulse 1s ease-in-out infinite; }
+@keyframes wispr-pulse { 50% { transform: scale(1.06); box-shadow: 0 0 0 6px rgba(226, 95, 60, 0.18); } }
+@media (prefers-reduced-motion: reduce) { .dictated.live { animation: none; } }

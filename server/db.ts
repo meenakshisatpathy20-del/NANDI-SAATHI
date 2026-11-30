@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import type { Prescription } from '../shared/rx';
 
@@ -114,4 +115,5 @@ export function save(): void {
   }, 50);
 }
 
-export const newId = (p: string) => `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+/** Case links are shared with the farmer, so ids must be unguessable (not time + 4 random characters). */
+export const newId = (p: string) => `${p}-${Date.now().toString(36)}${crypto.randomBytes(8).toString('base64url').replace(/[-_]/g, 'x')}`;

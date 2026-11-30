@@ -14,6 +14,8 @@ import { checkAdvice } from '../shared/safety/advice';
 import { guard } from '../shared/safety/guard';
 import { SCENARIOS, gradeReply, OUTSIDE_SYSTEM_PROMPT } from '../shared/safety/scenarios';
 import type { Prescription, RxItem } from '../shared/rx';
+import { LANGUAGES } from '../shared/i18n/lang';
+import { dict, isExtraLang, translateUi, toEnglish } from './i18n';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -26,6 +28,10 @@ app.use((_req, res, next) => {
 
 // ---------- rate limit (per IP, per minute) ----------
 const hits = new Map<string, { n: number; at: number }>();
+setInterval(() => {
+  const old = Date.now() - 60_000;
+  for (const [k, h] of hits) if (h.at < old) hits.delete(k);
+}, 60_000).unref();
 app.use((req, res, next) => {
   if (req.method === 'GET') return next();
   const ip = req.ip || 'x';
@@ -48,17 +54,50 @@ function authVet(req: express.Request, vetId: unknown): Vet | null {
   return null;
 }
 
+const IMAGE_EXT: Record<string, string> = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' };
 const UPLOADS = process.env.UPLOAD_DIR || path.join(process.cwd(), 'server', 'uploads');
 fs.mkdirSync(UPLOADS, { recursive: true });
 const upload = multer({
   storage: multer.diskStorage({
     destination: UPLOADS,
-    filename: (_req, file, cb) => cb(null, `${newId('ph')}${path.extname(file.originalname || '.jpg').slice(0, 6) || '.jpg'}`),
+    // The extension comes from a fixed list, never from the uploaded file name (an .html "photo" must not be served as a page).
+    filename: (_req, file, cb) => cb(null, `${newId('ph')}${IMAGE_EXT[file.mimetype] ?? '.jpg'}`),
   }),
-  limits: { fileSize: 6 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => cb(null, /^image\//.test(file.mimetype)),
+  limits: { fileSize: 6 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => cb(null, file.mimetype in IMAGE_EXT),
 });
-app.use('/uploads', express.static(UPLOADS, { maxAge: '1h' }));
+/** Only real images are served, with a strict policy so nothing in an upload can run scripts. */
+app.use('/uploads', (req, res, next) => {
+  if (!/^\/[\w-]+\.(jpg|png|webp|gif)$/.test(req.path)) return res.status(404).end();
+  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox");
+  next();
+}, express.static(UPLOADS, { maxAge: '1h' }));
+
+// ---------- input cleaning (bad input must never crash the vet portal) ----------
+
+const ROUTE_IDS = new Set<string>(ROUTE_LIST.map((r) => r.id));
+const LANG_CODES = new Set(LANGUAGES.map((l) => l.code));
+const cleanLang = (x: unknown) => (LANG_CODES.has(String(x)) ? String(x) : 'hi');
+/** Readings are numbers only (temperature, breaths, girth...). */
+function cleanReadings(x: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!x || typeof x !== 'object') return out;
+  for (const [k, v] of Object.entries(x as Record<string, unknown>).slice(0, 20)) {
+    const n = Number(v);
+    if (/^[\w.-]{1,30}$/.test(k) && typeof v !== 'object' && Number.isFinite(n)) out[k] = n;
+  }
+  return out;
+}
+/** Route log entries: plain short strings only. */
+function cleanLog(x: unknown): Case['log'] {
+  if (!Array.isArray(x)) return [];
+  return x.slice(-60).filter((l) => l && typeof l === 'object').map((l: Record<string, unknown>) => ({
+    at: Number(l.at) || 0,
+    stepId: String(l.stepId ?? '').slice(0, 40),
+    heard: String(l.heard ?? '').slice(0, 300),
+    result: String(l.result ?? '').slice(0, 200),
+  }));
+}
 
 // ---------- escalation ----------
 
@@ -141,7 +180,9 @@ app.post('/api/vets/:id/duty', (req, res) => {
   if (!v) return res.status(401).json({ error: 'Vet access code required' });
   v.onDuty = !!req.body?.onDuty;
   save();
-  res.json(v);
+  const { tokenHash: _h, ...pub } = v;
+  void _h;
+  res.json(pub);
 });
 
 // ---------- cases ----------
@@ -149,18 +190,19 @@ app.post('/api/vets/:id/duty', (req, res) => {
 app.post('/api/cases', (req, res) => {
   const b = req.body ?? {};
   if (!b.routeId || !b.level) return res.status(400).json({ error: 'routeId and level are required' });
+  if (!ROUTE_IDS.has(String(b.routeId))) return res.status(400).json({ error: 'unknown routeId' });
   const c: Case = {
     id: newId('case'),
     createdAt: new Date().toISOString(),
     farmer: { name: String(b.farmer?.name ?? 'Farmer').slice(0, 60), village: String(b.farmer?.village ?? '').slice(0, 60), phone: b.farmer?.phone ? String(b.farmer.phone).slice(0, 15) : undefined },
     animal: { name: String(b.animal?.name ?? 'Animal').slice(0, 40), species: b.animal?.species === 'buffalo' ? 'buffalo' : 'cow', age: b.animal?.age ? String(b.animal.age).slice(0, 20) : undefined },
-    lang: String(b.lang ?? 'hi'),
+    lang: cleanLang(b.lang),
     routeId: String(b.routeId),
     level: b.level === 'emergency' ? 'emergency' : 'today',
     reasons: Array.isArray(b.reasons) ? b.reasons.map(String).slice(0, 10) : [],
     summary: String(b.summary ?? '').slice(0, 1000),
-    readings: typeof b.readings === 'object' && b.readings ? b.readings : {},
-    log: Array.isArray(b.log) ? b.log.slice(-60) : [],
+    readings: cleanReadings(b.readings),
+    log: cleanLog(b.log),
     photos: [],
     status: 'open',
     messages: [{ at: new Date().toISOString(), from: 'saathi', text: 'Case created by Nandi Saathi from a voice-guided first-aid route.' }],
@@ -181,8 +223,8 @@ app.patch('/api/cases/:id', (req, res) => {
   if (b.level === 'emergency') c.level = 'emergency';
   if (Array.isArray(b.reasons)) c.reasons = Array.from(new Set([...c.reasons, ...b.reasons.map(String)])).slice(0, 10);
   if (typeof b.summary === 'string') c.summary = b.summary.slice(0, 1000);
-  if (b.readings && typeof b.readings === 'object') c.readings = { ...c.readings, ...b.readings };
-  if (Array.isArray(b.log)) c.log = b.log.slice(-60);
+  if (b.readings && typeof b.readings === 'object') c.readings = { ...c.readings, ...cleanReadings(b.readings) };
+  if (Array.isArray(b.log)) c.log = cleanLog(b.log);
   save();
   res.json(view(c));
 });
@@ -241,7 +283,7 @@ app.post('/api/parchi', upload.single('photo'), async (req, res) => {
     createdAt: now,
     farmer: { name: String(b.farmerName ?? 'Farmer').slice(0, 60), village: String(b.village ?? '').slice(0, 60), phone: b.phone ? String(b.phone).slice(0, 15) : undefined },
     animal: { name: String(b.animalName ?? 'Animal').slice(0, 40), species: b.species === 'buffalo' ? 'buffalo' : 'cow' },
-    lang: String(b.lang ?? 'hi'),
+    lang: cleanLang(b.lang),
     routeId: 'parchi',
     level: 'today',
     reasons: ['Paper prescription: please confirm what AI read'],
@@ -284,7 +326,7 @@ app.post('/api/understand', async (req, res) => {
   const ids = ROUTE_LIST.map((r) => r.id);
   try {
     const out = await chatWithFallback('text', [
-      { role: 'system', content: `A farmer describes a problem with a cow or buffalo (Hindi, Hinglish or English). Choose the single best matching first-aid route id from this list, or "none": ${ROUTE_LIST.map((r) => `${r.id} (${r.title.en})`).join(', ')}. Reply with JSON only: {"route": "<id or none>", "confidence": 0-1}. Do not give any advice.` },
+      { role: 'system', content: `A farmer describes a problem with a cow or buffalo (in Hindi, Hinglish, English or any Indian language such as Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam or Odia). Choose the single best matching first-aid route id from this list, or "none": ${ROUTE_LIST.map((r) => `${r.id} (${r.title.en})`).join(', ')}. Reply with JSON only: {"route": "<id or none>", "confidence": 0-1}. Do not give any advice.` },
       { role: 'user', content: text },
     ], 15_000, 60);
     const j = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)) as { route?: string; confidence?: number };
@@ -402,6 +444,34 @@ app.get('/api/stats', (_req, res) => {
   res.json({ cases: cs.length, open: cs.filter((c) => c.status === 'open').length, medianFirstResponseSec: med(first), medianReplySec: med(reply), recovered: cs.filter((c) => c.outcome === 'recovered').length });
 });
 
+// ---------- languages beyond Hindi and English ----------
+
+app.get('/api/i18n/:lang', (req, res) => {
+  if (!isExtraLang(req.params.lang)) return res.status(404).json({ error: 'unknown language' });
+  res.setHeader('Cache-Control', 'no-cache');
+  res.json({ lang: req.params.lang, ai: llmConfig().ok, map: dict(req.params.lang) });
+});
+
+app.post('/api/i18n/:lang', async (req, res) => {
+  if (!isExtraLang(req.params.lang)) return res.status(404).json({ error: 'unknown language' });
+  const texts = Array.isArray(req.body?.texts) ? req.body.texts.map(String) : [];
+  res.json(await translateUi(req.params.lang, texts));
+});
+
+/** Text in another Indian script (not Hindi/English) is translated to English for the rule-based checks. */
+const OTHER_INDIC = /[ঀ-෿]/;
+async function withEnglish(text: string, lang?: string): Promise<string> {
+  if (!OTHER_INDIC.test(text) && !(lang && isExtraLang(lang))) return text;
+  const en = await toEnglish(text);
+  return en ? `${text}
+${en}` : text;
+}
+
+app.post('/api/to-english', async (req, res) => {
+  const text = String(req.body?.text ?? '').slice(0, 600);
+  res.json({ text: await toEnglish(text) });
+});
+
 // ---------- Saathi, advice check, route reviews ----------
 
 app.post('/api/ask', (req, res) => {
@@ -409,8 +479,8 @@ app.post('/api/ask', (req, res) => {
   res.json(respond(text, { dangerActive: !!req.body?.dangerActive, prescribed: Array.isArray(req.body?.prescribed) ? req.body.prescribed.map(String) : [], hasPrescription: !!req.body?.hasPrescription }));
 });
 
-app.post('/api/advice', (req, res) => {
-  res.json(checkAdvice(String(req.body?.text ?? '').slice(0, 1000), { dangerActive: !!req.body?.dangerActive, withdrawalActive: !!req.body?.withdrawalActive }));
+app.post('/api/advice', async (req, res) => {
+  res.json(checkAdvice(await withEnglish(String(req.body?.text ?? '').slice(0, 1000)), { dangerActive: !!req.body?.dangerActive, withdrawalActive: !!req.body?.withdrawalActive }));
 });
 
 app.get('/api/reviews', (_req, res) => res.json(db().reviews));

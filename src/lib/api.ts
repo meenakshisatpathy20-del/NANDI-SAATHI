@@ -75,6 +75,7 @@ export const api = {
     Object.entries(fields).forEach(([k, v]) => fd.append(k, v));
     return fetch('/api/parchi', { method: 'POST', body: fd }).then((r) => j<CaseView & { ai: string }>(r));
   },
+  toEnglish: (text: string) => post<{ text: string | null }>('/api/to-english', { text }),
   understand: (text: string) => post<{ route: string | null; confidence?: number; error?: string }>('/api/understand', { text }),
   vets: () => fetch('/api/vets').then((r) => j<VetView[]>(r)),
   registerVet: (body: unknown) => post<VetView & { token: string }>('/api/vets', body),

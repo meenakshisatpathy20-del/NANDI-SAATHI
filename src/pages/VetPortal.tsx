@@ -5,6 +5,7 @@ import { ROUTE_LIST, ROUTES } from '../../shared/routes/routes';
 import type { RouteId } from '../../shared/nlp/intent';
 import { isVerified, type RxItem } from '../../shared/rx';
 import { caseTitle } from '../lib/titles';
+import { useDictationAware } from '../lib/dictation';
 
 /**
  * Vet portal. Built for speed: emergencies ring, the case card is ready to read,
@@ -37,26 +38,6 @@ function beep() {
   } catch {
     /* no audio */
   }
-}
-
-/** Text box that notices dictation: a burst of text arriving without typing or pasting (e.g. Wispr Flow). */
-function useDictationAware() {
-  const lastKey = useRef(0);
-  const pasted = useRef(false);
-  const [dictated, setDictated] = useState(false);
-  const bind = (value: string, set: (v: string) => void) => ({
-    value,
-    onKeyDown: () => (lastKey.current = Date.now()),
-    onPaste: () => (pasted.current = true),
-    onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      const v = e.target.value;
-      const inserted = v.length - value.length;
-      if (inserted >= 12 && !pasted.current && Date.now() - lastKey.current > 400) setDictated(true);
-      pasted.current = false;
-      set(v);
-    },
-  });
-  return { bind, dictated, setDictated };
 }
 
 export default function VetPortal() {
@@ -234,7 +215,7 @@ function Queue({ me }: { me: VetView }) {
           <div key={c.id} className={`card queue-item ${c.level} ${sel === c.id ? 'selected' : ''}`} onClick={() => setSel(c.id)} role="button" tabIndex={0}>
             <span style={{ fontSize: 30 }}>{c.level === 'emergency' ? '🔴' : '🟠'}</span>
             <div>
-              <b>{caseTitle(c.routeId, 'en').icon} {c.animal.name} ({c.animal.species}): {caseTitle(c.routeId, 'en').title}</b>
+              <b>{caseTitle(c.routeId, (x) => x.en).icon} {c.animal.name} ({c.animal.species}): {caseTitle(c.routeId, (x) => x.en).title}</b>
               <div className="small">{c.reasons.slice(0, 2).join(' · ') || 'Farmer request'}</div>
               <div className="faint">{c.farmer.name}, {c.farmer.village || '—'} · {c.photos.length} photo(s)</div>
             </div>
@@ -252,7 +233,7 @@ function Queue({ me }: { me: VetView }) {
 
 function CaseDetail({ c, me, onChange }: { c: CaseView; me: VetView; onChange: (c: CaseView) => void }) {
   const [text, setText] = useState('');
-  const { bind, dictated, setDictated } = useDictationAware();
+  const { bind, dictated, setDictated, listening } = useDictationAware();
   // A paper prescription read by AI arrives pre-filled: the vet corrects it and confirms.
   const toConfirm = c.prescription && !isVerified(c.prescription) ? c.prescription : null;
   const [items, setItems] = useState<RxItem[]>(toConfirm ? toConfirm.items.map((i) => ({ ...i })) : []);
@@ -336,7 +317,8 @@ function CaseDetail({ c, me, onChange }: { c: CaseView; me: VetView; onChange: (
               <b>Reply by voice with Wispr Flow</b>
               <div className="small">Click the box, hold <span className="kbd">fn</span> (Mac) or <span className="kbd">Ctrl</span>+<span className="kbd">Win</span> (Windows) and speak your advice and treatment. Saathi reads it aloud to the farmer in {c.lang === 'en' ? 'English' : 'their language'}.</div>
             </div>
-            {dictated && <span className="dictated">🎙️ dictation detected</span>}
+            {listening && <span className="dictated live">🎙️ Wispr Flow is listening…</span>}
+            {dictated && !listening && <button type="button" className="dictated" title="Not dictated? Click to remove the mark" onClick={() => setDictated(false)}>🎙️ Dictated with Wispr Flow ✕</button>}
           </div>
           <textarea ref={ta} className="input" {...bind(text, setText)} placeholder="e.g. Frothy bloat likely. Keep her walking, no feed. I'm reaching in 40 minutes…" style={{ minHeight: 130 }} />
           <div className="row">{TEMPLATES.map((tpl) => <button key={tpl} className="chip-btn" onClick={() => setText(tpl)}>{tpl.slice(0, 38)}…</button>)}</div>
@@ -378,7 +360,7 @@ function RouteReview({ me }: { me: VetView }) {
   const route = ROUTES[routeId];
   const [stepId, setStepId] = useState(route.steps[0].id);
   const [text, setText] = useState('');
-  const { bind, dictated } = useDictationAware();
+  const { bind, dictated, listening } = useDictationAware();
   const [reviews, setReviews] = useState<{ id: string; routeId: string; stepId: string; vetName: string; text: string; at: string }[]>([]);
   const [msg, setMsg] = useState('');
   const step = useMemo(() => route.steps.find((s) => s.id === stepId) ?? route.steps[0], [route, stepId]);
@@ -406,7 +388,7 @@ function RouteReview({ me }: { me: VetView }) {
       </div>
       {me.kind === 'vet' ? (
         <div className="card col">
-          <div className="wispr"><span className="logo">W</span><div style={{ flex: 1 }}><b>Dictate your review with Wispr Flow</b><div className="small">“Approved” or the corrected instruction.</div></div>{dictated && <span className="dictated">🎙️ dictation detected</span>}</div>
+          <div className="wispr"><span className="logo">W</span><div style={{ flex: 1 }}><b>Dictate your review with Wispr Flow</b><div className="small">“Approved” or the corrected instruction.</div></div>{listening && <span className="dictated live">🎙️ Wispr Flow is listening…</span>}{dictated && !listening && <span className="dictated">🎙️ Dictated with Wispr Flow</span>}</div>
           <textarea className="input" {...bind(text, setText)} placeholder="Approved. / Add: keep the animal standing…" />
           {msg && <p className="pill blue">{msg}</p>}
           <button className="btn primary" disabled={!text.trim()} onClick={async () => {

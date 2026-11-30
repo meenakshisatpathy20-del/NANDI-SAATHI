@@ -8,7 +8,7 @@ import { caseTitle } from '../lib/titles';
 
 export default function Cases() {
   const { data } = useStore();
-  const { t, lang } = useT();
+  const { t } = useT();
   const [list, setList] = useState<CaseView[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -38,7 +38,7 @@ export default function Cases() {
             <div className="row">
               <CowFace size={56} colour={a?.colour} species={c.animal.species} mood={c.status === 'closed' ? 'happy' : 'sick'} />
               <div style={{ flex: 1 }}>
-                <b>{caseTitle(c.routeId, lang).icon} {c.animal.name}: {caseTitle(c.routeId, lang).title}</b>
+                <b>{caseTitle(c.routeId, t).icon} {c.animal.name}: {caseTitle(c.routeId, t).title}</b>
                 <div className="faint">{new Date(c.createdAt).toLocaleString()}</div>
               </div>
               <span className="pill">{c.status === 'closed' ? (c.outcome === 'recovered' ? '✅' : '✔') : c.status === 'replied' ? '💬' : c.vet ? '👩‍⚕️' : '⏳'}</span>

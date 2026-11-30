@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useT } from '../lib/i18n';
 import { listen, speak, recognitionSupported } from '../lib/speech';
+import { api } from '../lib/api';
 import { checkAdvice, verdictSpeech, type AdviceResult } from '../../shared/safety/advice';
 import { Suno } from '../components/Suno';
 
@@ -15,16 +16,23 @@ const EXAMPLES = [
 
 /** "Yeh salaah sahi hai?" Check advice from a shop, a neighbour, WhatsApp or a chatbot. */
 export default function AdviceCheck() {
-  const { t, lang, speechLang } = useT();
+  const { t, lang, ui, speechLang } = useT();
   const nav = useNavigate();
   const [text, setText] = useState('');
   const [danger, setDanger] = useState(false);
   const [result, setResult] = useState<AdviceResult | null>(null);
   const [listening, setListening] = useState(false);
 
-  const check = (x = text) => {
+  const check = async (x = text) => {
     if (!x.trim()) return;
-    const r = checkAdvice(x, { dangerActive: danger });
+    // Bengali, Telugu, Tamil, Gujarati, Kannada, Malayalam, Odia (and Marathi): add an English translation for the rules.
+    let src = x;
+    if (/[ঀ-෿]/.test(x) || ui === 'mr') {
+      const en = await api.toEnglish(x).then((r) => r.text).catch(() => null);
+      if (en) src = `${x}
+${en}`;
+    }
+    const r = checkAdvice(src, { dangerActive: danger });
     setResult(r);
     speak(verdictSpeech(r, lang), speechLang);
   };

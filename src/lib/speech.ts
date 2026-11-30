@@ -4,6 +4,7 @@
  * text box, which also works with Wispr Flow dictation on desktop.
  */
 import { speechCode } from '../../shared/i18n/lang';
+import { isExtra, forSpeech } from './translate';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const SR: any = typeof window !== 'undefined' ? (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition : null;
@@ -107,8 +108,25 @@ export const onSpeaking = (fn: (on: boolean) => void) => {
 };
 const emit = (on: boolean) => speakingListeners.forEach((f) => f(on));
 
-/** Speak and resolve when finished. Slightly slow by default: clearer for elders and noisy sheds. */
-export function speak(text: string, lang: string, rate = 0.92): Promise<void> {
+/**
+ * Speak and resolve when finished. Slightly slow by default: clearer for elders and noisy sheds.
+ * For Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam and Odia the text is
+ * translated first; if that language has no voice on this phone, Hindi is spoken instead.
+ */
+let speakSeq = 0;
+export async function speak(text: string, lang: string, rate = 0.92): Promise<void> {
+  if (muted || !synthesisSupported() || !text) return;
+  const seq = ++speakSeq;
+  if (isExtra(lang)) {
+    const r = await forSpeech(lang, text, hasVoiceFor(lang));
+    if (seq !== speakSeq) return; // something newer was spoken meanwhile
+    text = r.text;
+    lang = r.voice;
+  }
+  return speakNow(text, lang, rate);
+}
+
+function speakNow(text: string, lang: string, rate: number): Promise<void> {
   return new Promise((resolve) => {
     if (muted || !synthesisSupported() || !text) return resolve();
     const synth = window.speechSynthesis;
@@ -135,6 +153,7 @@ export function speak(text: string, lang: string, rate = 0.92): Promise<void> {
 }
 
 export function stopSpeaking(): void {
+  speakSeq++;
   if (synthesisSupported()) window.speechSynthesis.cancel();
   emit(false);
 }

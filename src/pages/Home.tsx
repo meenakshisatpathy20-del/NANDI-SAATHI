@@ -12,6 +12,7 @@ import { api, type CaseView } from '../lib/api';
 import { rxSpeech } from '../../shared/rx';
 import { parseYesNo } from '../../shared/nlp/parse';
 import { caseTitle } from '../lib/titles';
+import { useDictationAware } from '../lib/dictation';
 
 const EMERGENCY: RouteId[] = ['bloat', 'heat', 'calving', 'wound', 'poison', 'dead'];
 const CHECKS: RouteId[] = ['temperature', 'breathing', 'mastitis', 'weight', 'triage'];
@@ -23,6 +24,7 @@ export default function Home() {
   const [state, setState] = useState<'idle' | 'listening' | 'speaking'>('idle');
   const [heard, setHeard] = useState('');
   const [typed, setTyped] = useState('');
+  const say = useDictationAware<HTMLInputElement>();
   const [animalId, setAnimalId] = useState(data.animals[0]?.id ?? '');
   const [heat, setHeat] = useState<HeatNow | null>(null);
   const [heatErr, setHeatErr] = useState('');
@@ -110,6 +112,18 @@ export default function Home() {
     else setHeard(t('कुछ सुनाई नहीं दिया। फिर से दबाइए।', "I didn't hear anything. Tap again."));
   };
 
+  // Dictated with Wispr Flow: send it straight away (hands stay on the animal).
+  useEffect(() => {
+    if (!say.dictated || !typed.trim()) return;
+    const id = setTimeout(() => {
+      handle(typed);
+      setTyped('');
+      say.setDictated(false);
+    }, 900);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [say.dictated, typed]);
+
   const due = data.cases.find((c) => !c.followUpDone && new Date(c.followUpAt).getTime() < Date.now());
   const dueAnimal = due ? data.animals.find((a) => a.id === due.animalId) : null;
 
@@ -168,10 +182,12 @@ export default function Home() {
         </div>
         {state === 'listening' && <div className="bars" aria-hidden><span /><span /><span /><span /><span /></div>}
         <div className="heard">{heard}</div>
-        <form className="row" style={{ width: '100%', maxWidth: 560, flexWrap: 'nowrap' }} onSubmit={(e) => { e.preventDefault(); handle(typed); setTyped(''); }}>
-          <input id="say-box" className="input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t('या यहाँ लिखिए / Wispr Flow से बोलिए', 'Or type here / dictate with Wispr Flow')} />
-          <button className="btn small primary" type="submit">➤</button>
+        <form className="row" style={{ width: '100%', maxWidth: 560, flexWrap: 'nowrap' }} onSubmit={(e) => { e.preventDefault(); handle(typed); setTyped(''); say.setDictated(false); }}>
+          <input id="say-box" className="input" {...say.bind(typed, setTyped)} placeholder={t('या यहाँ लिखिए / Wispr Flow से बोलिए', 'Or type here / dictate with Wispr Flow')} />
+          <button className="btn small primary" type="submit" aria-label={t('भेजें', 'Send')}>➤</button>
         </form>
+        {say.listening && <span className="dictated live">🎙️ Wispr Flow {t('सुन रहा है…', 'is listening…')}</span>}
+        {say.dictated && !say.listening && <span className="dictated">🎙️ Wispr Flow</span>}
       </div>
 
       {suggest && (
@@ -195,7 +211,7 @@ export default function Home() {
           <div className="row">
             <span style={{ fontSize: 34 }}>{c.status === 'replied' ? '💬' : c.vet ? '👩‍⚕️' : '⏳'}</span>
             <div style={{ flex: 1 }}>
-              <b>{c.animal.name}: {caseTitle(c.routeId, lang).title}</b>
+              <b>{c.animal.name}: {caseTitle(c.routeId, t).title}</b>
               <div className="small">
                 {c.status === 'replied' ? t('डॉक्टर का जवाब आ गया! सुनिए →', 'The vet has replied! Listen →') : c.vet ? t(`डॉ. ${c.vet.name} देख रहे हैं`, `Dr. ${c.vet.name} is on it`) : t('डॉक्टर ढूँढ रहे हैं…', 'Finding a vet…')}
               </div>
@@ -210,7 +226,7 @@ export default function Home() {
         {EMERGENCY.map((id) => (
           <button key={id} type="button" className="tile em" onClick={() => go(id)}>
             <span className="emoji" aria-hidden>{ROUTES[id].icon}</span>
-            <span className="t-title">{ROUTES[id].title[lang]}</span>
+            <span className="t-title">{t(ROUTES[id].title)}</span>
           </button>
         ))}
       </div>
@@ -220,7 +236,7 @@ export default function Home() {
         {CHECKS.map((id) => (
           <button key={id} type="button" className="tile ck" onClick={() => go(id)}>
             <span className="emoji" aria-hidden>{ROUTES[id].icon}</span>
-            <span className="t-title">{ROUTES[id].title[lang]}</span>
+            <span className="t-title">{t(ROUTES[id].title)}</span>
           </button>
         ))}
       </div>

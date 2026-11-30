@@ -1,5 +1,7 @@
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
+import { isExtra, loadLanguage, langStatus } from './lib/translate';
+import { LANGUAGES } from '../shared/i18n/lang';
 import { useStore } from './state/store';
 import { useT } from './lib/i18n';
 import { DoodleBg } from './components/Doodles';
@@ -22,6 +24,11 @@ export default function App() {
   const { t } = useT();
   const loc = useLocation();
   const vetSide = loc.pathname.startsWith('/vet');
+  const ui = data.profile.lang;
+  useEffect(() => {
+    if (isExtra(ui)) void loadLanguage(ui);
+  }, [ui]);
+  const fallback = !vetSide && isExtra(ui) && langStatus(ui).state === 'fallback';
   const needsOnboarding = !data.onboarded && !vetSide && !loc.pathname.startsWith('/bharosa') && loc.pathname !== '/onboarding';
 
   return (
@@ -45,6 +52,11 @@ export default function App() {
           </>
         )}
       </header>
+      {fallback && (
+        <div className="pill orange" role="status" style={{ margin: '6px auto', display: 'block', width: 'fit-content' }}>
+          {LANGUAGES.find((l) => l.code === ui)?.name}: translation not available right now, Saathi speaks Hindi. · अनुवाद अभी नहीं मिला, साथी हिंदी में बोलेगी।
+        </div>
+      )}
       <main className="page">
         <Suspense fallback={<p className="doodle center" style={{ fontSize: 22, marginTop: 40 }}>…</p>}>
           {needsOnboarding ? (

@@ -17,7 +17,7 @@ export function Suno({ text, lang, label }: { text: string; lang: string; label?
   };
   return (
     <button type="button" className={`suno ${playing ? 'playing' : ''}`} onClick={go} aria-label={label ?? 'Listen'}>
-      <span aria-hidden>{playing ? '⏸' : '🔊'}</span> {label ?? (lang === 'en' ? 'Listen' : 'सुनो')}
+      <span aria-hidden>{playing ? '⏸' : '🔊'}</span> {label ?? (lang === 'en' ? 'Listen' : '🔊')}
     </button>
   );
 }

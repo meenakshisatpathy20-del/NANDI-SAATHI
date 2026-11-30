@@ -47,7 +47,7 @@ npm run dev        # web on :5173, API on :8787
 Other commands:
 
 ```bash
-npm test           # 39 tests: parsers, routes, engine, safety, release gate
+npm test           # 58 tests: parsers (10 languages), routes, engine, safety, release gate
 npm run eval:voice # writes eval/RESULTS.md
 npm run train      # retrains the on-device model, writes eval/ML_RESULTS.md
 npm run bharosa    # Bharosa Check in the terminal
@@ -59,6 +59,7 @@ Copy `.env.example` to `.env`. Everything works without keys. These features sho
 
 | Feature | Needs | Without a key |
 |---|---|---|
+| Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Odia (screens, routes, voice) | same | Hindi, with a notice |
 | Translate the vet's note into the farmer's language | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (any OpenAI-compatible API) | The vet's note is spoken as written |
 | Reading paper prescriptions (Parchi padho) | same (vision-capable model, or `VISION_MODEL`) | Photo goes to the vet; a labelled sample shows the flow |
 | AI picking a route when rules and the on-device model are unsure | same | The farmer is asked simple questions instead |
@@ -109,7 +110,13 @@ More detail is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/WISPR_F
 
 ## Languages
 
-Hindi and English are fully built in: every route, prompt and parser. The app lists Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam and Odia. Those need a translation/voice provider key (e.g. Bhashini or Sarvam). Without one, the app speaks Hindi and says so.
+All ten languages work end to end: हिन्दी, English, বাংলা, मराठी, తెలుగు, தமிழ், ગુજરાતી, ಕನ್ನಡ, മലയാളം, ଓଡ଼ିଆ.
+
+- **Hindi and English** are written by hand: every route, prompt and parser, fully offline.
+- **The other eight** get every screen and every first-aid step translated by the AI once, then cached on the server and the phone. **A translation that changes, drops or adds any number is rejected** (a dose, a temperature or 1962 must never change), and Hindi is used for that line instead. Picking a language prepares all routes before an emergency.
+- **Voice in every language:** the browser listens in that language (ta-IN, bn-IN, ...) and Saathi speaks in that language's voice; if the phone has no voice for it, Saathi speaks the Hindi line instead of going silent. Yes/no, "done", stop, repeat, call-the-vet and numbers in each script's own digits are understood offline.
+- **Understanding problems and checking advice** in these languages uses the AI (route choice only, never advice); the vet's reply is translated into the farmer's language before Saathi speaks it.
+- Without a key and without a cached translation, the app shows a clear notice and speaks Hindi.
 
 ## Honest limits
 
