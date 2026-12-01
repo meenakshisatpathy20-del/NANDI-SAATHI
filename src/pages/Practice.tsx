@@ -71,12 +71,14 @@ export default function Practice() {
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState('');
   const [party, setParty] = useState(false);
+  const [misses, setMisses] = useState(0);
   const sc = idx !== null ? SCENARIOS[idx] : null;
 
   const begin = (i: number) => {
     setIdx(i);
     setStage('where');
     setScore(0);
+    setMisses(0);
     setFeedback('');
     speak(t(SCENARIOS[i].where.q), speechLang);
   };
@@ -84,8 +86,12 @@ export default function Practice() {
   const onPick = useMemo(
     () => ({
       ids: PICKS,
-      onPick: (h: Hotspot) => {
+      onPick: (h: Hotspot | null) => {
         if (!sc || stage !== 'where') return;
+        if (h === null) {
+          setFeedback(t('जानवर के उस हिस्से को ठीक से छूइए।', 'Touch closer to a part of the animal.'));
+          return;
+        }
         if (h === sc.where.answer) {
           setScore((s) => s + 1);
           setFeedback(t('सही जगह! 🎯', 'Right spot! 🎯'));
@@ -94,13 +100,16 @@ export default function Practice() {
           setStage('what');
           speak(`${t('सही!', 'Correct!')} ${t(sc.what.q)}`, speechLang);
         } else {
-          setFeedback(`${t('यह', 'That is the')} ${t(HOTSPOT_NAMES[h])}${t(' है। फिर कोशिश कीजिए।', '. Try again.')}`);
-          speak(t('फिर कोशिश कीजिए।', 'Try again.'), speechLang);
+          const n = misses + 1;
+          setMisses(n);
+          // After two misses, show the right spot glowing so the farmer still learns it.
+          setFeedback(`${t('यह', 'That is the')} ${t(HOTSPOT_NAMES[h])}${t(' है।', '.')} ${n >= 2 ? t(`सही जगह चमक रही है: ${HOTSPOT_NAMES[sc.where.answer].hi}। उसे छूइए।`, `The right spot is glowing: ${HOTSPOT_NAMES[sc.where.answer].en}. Touch it.`) : t('फिर कोशिश कीजिए।', 'Try again.')}`);
+          speak(n >= 2 ? t('सही जगह चमक रही है, उसे छूइए।', 'The right spot is glowing. Touch it.') : t('फिर कोशिश कीजिए।', 'Try again.'), speechLang);
         }
       },
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sc, stage, speechLang],
+    [sc, stage, speechLang, misses],
   );
 
   const answer = (yes: boolean) => {
@@ -143,7 +152,7 @@ export default function Practice() {
         </div>
       ) : (
         <div className="player">
-          <Barn3D species={animal.species} colour={animal.colour} cue={stage === 'where' ? { ...sc.cue, focus: undefined } : { ...sc.cue, focus: sc.where.answer }} label={t('यहाँ', 'Here')} pick={onPick} tag={t('पशु को छूइए', 'Touch the animal')} />
+          <Barn3D species={animal.species} colour={animal.colour} cue={stage === 'where' && misses < 2 ? { ...sc.cue, focus: undefined } : { ...sc.cue, focus: sc.where.answer }} label={t('यहाँ', 'Here')} pick={onPick} tag={t('पशु को छूइए', 'Touch the animal')} />
           <div className="col">
             <div className="card step-card" key={stage}>
               <div className="row"><b>{t(sc.title)}</b><span className="spacer" /><span className="pill yellow">⭐ {score}/2</span></div>

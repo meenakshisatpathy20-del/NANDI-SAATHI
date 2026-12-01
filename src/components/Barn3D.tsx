@@ -17,7 +17,7 @@ export function Barn3D({
   colour: string;
   cue: SceneCue;
   label: string;
-  pick?: { ids: Hotspot[]; onPick: (h: Hotspot) => void };
+  pick?: { ids: Hotspot[]; onPick: (h: Hotspot | null) => void };
   vr?: boolean;
   tag?: string;
 }) {

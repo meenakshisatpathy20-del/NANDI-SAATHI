@@ -498,8 +498,7 @@ export class Barn {
   private raf = 0;
   private clock = new THREE.Clock();
   private pickables: { obj: THREE.Object3D; id: Hotspot }[] = [];
-  private onPick: ((h: Hotspot) => void) | null = null;
-  private ray = new THREE.Raycaster();
+  private onPick: ((h: Hotspot | null) => void) | null = null;
   private resizeObs: ResizeObserver;
   private vrButton: HTMLElement | null = null;
   /** In VR the headset moves the camera inside this rig; the rig is placed beside the animal for each step. */
@@ -577,6 +576,7 @@ export class Barn {
       }).catch(() => undefined);
     }
 
+    this.renderer.domElement.addEventListener('pointerdown', this.handleDown);
     this.renderer.domElement.addEventListener('pointerup', this.handlePick);
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(host);
@@ -684,7 +684,7 @@ export class Barn {
   }
 
   /** Practice mode: make spots tappable. */
-  enablePicking(ids: Hotspot[], cb: (h: Hotspot) => void) {
+  enablePicking(ids: Hotspot[], cb: (h: Hotspot | null) => void) {
     for (const p of this.pickables) p.obj.parent?.remove(p.obj);
     this.pickables = [];
     this.onPick = cb;
@@ -697,18 +697,30 @@ export class Barn {
   }
 
   private downAt = { x: 0, y: 0 };
+  private handleDown = (e: PointerEvent) => {
+    this.downAt = { x: e.clientX, y: e.clientY };
+  };
+  /**
+   * Forgiving touch: a drag (looking around) is not a tap; otherwise pick the
+   * nearest spot on the side of the animal facing the camera, within ~70 px.
+   */
   private handlePick = (e: PointerEvent) => {
-    if (!this.onPick || !this.pickables.length) return;
+    if (!this.onPick || !this.pickables.length || this.renderer.xr.isPresenting) return;
+    if (Math.hypot(e.clientX - this.downAt.x, e.clientY - this.downAt.y) > 10) return;
     const r = this.renderer.domElement.getBoundingClientRect();
-    const v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    this.ray.setFromCamera(v, this.camera);
-    if (this.renderer.xr.isPresenting) return;
-    const hits = this.ray.intersectObjects(this.pickables.map((p) => p.obj), false);
-    if (hits.length) {
-      const h = this.pickables.find((p) => p.obj === hits[0].object);
-      if (h) this.onPick(h.id);
+    const cam = this.camera.getWorldPosition(new THREE.Vector3());
+    const camDist = cam.distanceTo(this.cow.root.position.clone().setY(1.2));
+    let best: { id: Hotspot; d: number } | null = null;
+    for (const p of this.pickables) {
+      const w = p.obj.getWorldPosition(new THREE.Vector3());
+      if (cam.distanceTo(w) > camDist + 0.15) continue; // on the far side of the animal
+      const s = w.clone().project(this.camera);
+      const px = ((s.x + 1) / 2) * r.width + r.left;
+      const py = ((1 - s.y) / 2) * r.height + r.top;
+      const d = Math.hypot(px - e.clientX, py - e.clientY);
+      if (d < 70 && (!best || d < best.d)) best = { id: p.id, d };
     }
-    void this.downAt;
+    this.onPick(best ? best.id : null);
   };
 
   private resize() {
@@ -792,6 +804,7 @@ export class Barn {
     cancelAnimationFrame(this.raf);
     this.resizeObs.disconnect();
     this.renderer.domElement.removeEventListener('pointerup', this.handlePick);
+    this.renderer.domElement.removeEventListener('pointerdown', this.handleDown);
     this.controls.dispose();
     this.vrButton?.remove();
     this.scene.traverse((o) => {
